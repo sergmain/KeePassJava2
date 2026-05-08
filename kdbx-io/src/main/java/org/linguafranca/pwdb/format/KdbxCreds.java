@@ -17,8 +17,6 @@
 
 package org.linguafranca.pwdb.format;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.io.InputStream;
 
 /**
@@ -28,15 +26,15 @@ import java.io.InputStream;
  */
 @Deprecated
 public class KdbxCreds extends KdbxCredentials {
-    public KdbxCreds(byte @NotNull [] password, @NotNull InputStream inputStream) {
+    public KdbxCreds(byte[] password, InputStream inputStream) {
         super(password, inputStream);
     }
 
-    public KdbxCreds(@NotNull InputStream inputStream) {
+    public KdbxCreds(InputStream inputStream) {
         super(inputStream);
     }
 
-    public KdbxCreds(byte @NotNull [] password) {
+    public KdbxCreds(byte[] password) {
         super(password);
     }
 }

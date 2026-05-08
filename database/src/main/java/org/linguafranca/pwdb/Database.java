@@ -17,7 +17,7 @@
 
 package org.linguafranca.pwdb;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.OutputStream;

@@ -17,7 +17,7 @@
 
 package org.linguafranca.pwdb.kdb;
 
-import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.Nullable;
 import org.linguafranca.pwdb.Entry;
 
 import org.linguafranca.pwdb.Icon;
@@ -52,7 +52,7 @@ public class KdbEntry extends AbstractEntry {
     private byte[] binaryData = new byte[0];
 
     @Override
-    public String getProperty(String name) {
+    public @Nullable String getProperty(String name) {
         switch (name) {
             case STANDARD_PROPERTY_NAME_USER_NAME: return getUsername();
             case STANDARD_PROPERTY_NAME_PASSWORD: return getPassword();
@@ -102,7 +102,7 @@ public class KdbEntry extends AbstractEntry {
     }
 
     @Override
-    public @NotNull UUID getUuid() {
+    public UUID getUuid() {
         return uuid;
     }
 

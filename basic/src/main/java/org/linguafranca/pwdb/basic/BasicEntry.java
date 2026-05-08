@@ -17,8 +17,7 @@
 
 package org.linguafranca.pwdb.basic;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.linguafranca.pwdb.*;
 import org.linguafranca.pwdb.abstractdb.AbstractEntry;
 
@@ -35,8 +34,8 @@ public class BasicEntry extends AbstractEntry {
     private final Map<String, PropertyValue> binaries = new HashMap<>();
 
     private final Instant creationTime;
-    private Instant accessTime;
-    private Instant modifiedTime;
+    private @Nullable Instant accessTime;
+    private @Nullable Instant modifiedTime;
     private Instant expiryTime;
     private boolean isExpires;
 
@@ -61,7 +60,7 @@ public class BasicEntry extends AbstractEntry {
     }
 
     @Override
-    public String getProperty(String name) {
+    public @Nullable String getProperty(String name) {
         if (!STANDARD_PROPERTY_NAMES.contains(name) && !database.supportsNonStandardPropertyNames()) {
             throw new IllegalArgumentException("Property " + name + " is not a standard property name");
         }
@@ -125,7 +124,7 @@ public class BasicEntry extends AbstractEntry {
         return this;
     }
     @Override
-    public byte[] getBinaryProperty(String name) {
+    public byte@Nullable [] getBinaryProperty(String name) {
         if (!binaries.containsKey(name)) {
             return null;
         }
@@ -163,7 +162,7 @@ public class BasicEntry extends AbstractEntry {
     }
 
     @Override
-    public @NotNull UUID getUuid() {
+    public UUID getUuid() {
         return uuid;
     }
 
@@ -228,7 +227,7 @@ public class BasicEntry extends AbstractEntry {
         touch();
     }
 
-    private Date fromInstant(Instant instant) {
+    private static @Nullable Date fromInstant(@Nullable Instant instant) {
         if (instant == null) {
             return null;
         }

@@ -17,8 +17,6 @@
 
 package org.linguafranca.pwdb.hashedblock;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.io.ByteArrayOutputStream;
 import java.io.FilterInputStream;
 import java.io.IOException;
@@ -65,12 +63,12 @@ public class CollectingInputStream extends FilterInputStream {
     }
 
     @Override
-    public int read(@NotNull byte[] b) throws IOException {
+    public int read(byte[] b) throws IOException {
         return read(b, 0, b.length);
     }
 
     @Override
-    public int read(@NotNull byte[] b, int off, int len) throws IOException {
+    public int read(byte[] b, int off, int len) throws IOException {
         int result = super.read(b, off, len);
         if (collecting && result != -1) {
             collectedBytes.write(b, off, result);

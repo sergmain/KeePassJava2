@@ -22,4 +22,7 @@
  * <p>
  * Class instances of the interfaces are contained in the sub-packages of this package.
  */
+@NullMarked
 package org.linguafranca.pwdb;
+
+import org.jspecify.annotations.NullMarked;

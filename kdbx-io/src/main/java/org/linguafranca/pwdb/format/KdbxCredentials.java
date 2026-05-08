@@ -17,7 +17,6 @@
 
 package org.linguafranca.pwdb.format;
 
-import org.jetbrains.annotations.NotNull;
 import org.linguafranca.pwdb.Credentials;
 import org.linguafranca.pwdb.security.Encryption;
 
@@ -38,7 +37,7 @@ public class KdbxCredentials implements Credentials {
      * @param password Master Password (<code>new byte[0]</code> if empty, not none)
      * @param inputStream inputStream of the keyfile
      */
-    public KdbxCredentials(byte @NotNull [] password, @NotNull InputStream inputStream) {
+    public KdbxCredentials(byte[] password, InputStream inputStream) {
         MessageDigest md = Encryption.getSha256MessageDigestInstance();
         byte[] pwKey = md.digest(password);
         md.update(pwKey);
@@ -54,7 +53,7 @@ public class KdbxCredentials implements Credentials {
      * Constructor for KDBX Keyfile with no password
      * @param inputStream inputStream of the keyfile
      */
-    public KdbxCredentials(@NotNull InputStream inputStream) {
+    public KdbxCredentials(InputStream inputStream) {
         MessageDigest md = Encryption.getSha256MessageDigestInstance();
         byte[] keyFileData = KdbxKeyFile.load(inputStream);
         if (keyFileData == null) {
@@ -68,7 +67,7 @@ public class KdbxCredentials implements Credentials {
      * Constructor for password only
      * @param password Master Password for database (<code>new byte[0]</code> if empty, not none)
      */
-    public KdbxCredentials(byte @NotNull [] password) {
+    public KdbxCredentials(byte[] password) {
         MessageDigest md = Encryption.getSha256MessageDigestInstance();
         byte[] digest = md.digest(password);
         key = md.digest(digest);

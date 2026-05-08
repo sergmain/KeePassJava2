@@ -17,8 +17,7 @@
 
 package org.linguafranca.pwdb;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 
@@ -115,7 +114,7 @@ public interface Entry {
      * @return a value or null if the property is not known, or if setting of arbitrary properties is not supported
      * @see Database#supportsNonStandardPropertyNames()
      */
-    String getProperty(String name);
+    @Nullable String getProperty(String name);
 
     /**
      * Gets the value of a property as a PropertyValue.
@@ -247,7 +246,7 @@ public interface Entry {
      * @return a value or null if the property is not known, or if setting of arbitrary properties is not supported
      * @see Database#supportsBinaryProperties
      */
-    byte[] getBinaryProperty(String name);
+    byte@Nullable [] getBinaryProperty(String name);
 
     /**
      * Sets the value of a binary property.
@@ -300,7 +299,7 @@ public interface Entry {
      *
      * @return a UUID
      */
-    @NotNull UUID getUuid();
+    UUID getUuid();
 
     /**
      * Get the username field of this entry

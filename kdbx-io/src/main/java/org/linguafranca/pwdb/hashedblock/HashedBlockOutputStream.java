@@ -17,8 +17,6 @@
 
 package org.linguafranca.pwdb.hashedblock;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
@@ -92,7 +90,7 @@ public class HashedBlockOutputStream extends OutputStream {
     }
 
     @Override
-    public void write(@NotNull byte[] b, int offset, int count) throws IOException {
+    public void write(byte[] b, int offset, int count) throws IOException {
         put(b, offset, count);
     }
 

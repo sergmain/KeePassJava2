@@ -17,8 +17,7 @@
 
 package org.linguafranca.pwdb.security;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import javax.annotation.concurrent.Immutable;
 import java.nio.ByteBuffer;
@@ -79,14 +78,14 @@ public class VariantDictionary {
     @Immutable
     public static class Entry {
         private final byte type;
-        private final byte @NotNull [] value;
+        private final byte [] value;
         private final ByteOrder byteOrder;
 
-        public Entry(EntryType entryType, byte @NotNull [] value) {
+        public Entry(EntryType entryType, byte[] value) {
             this(entryType, value, ByteOrder.LITTLE_ENDIAN);
         }
 
-        public Entry(EntryType entryType, byte @NotNull [] value, ByteOrder byteOrder) {
+        public Entry(EntryType entryType, byte[] value, ByteOrder byteOrder) {
             this.type = entryType.value;
             this.value = checkNotNull(value, vnn);
             this.byteOrder = byteOrder;
@@ -118,7 +117,7 @@ public class VariantDictionary {
             return ByteBuffer.wrap(value).order(byteOrder).getInt();
         }
 
-        public byte @NotNull [] asByteArray() {
+        public byte[] asByteArray() {
             return value;
         }
     }
@@ -164,7 +163,7 @@ public class VariantDictionary {
      * @param key the key
      * @return an entry, or null if no such entry exists
      */
-    public @Nullable Entry get(@NotNull String key) {
+    public @Nullable Entry get(String key) {
         return entries.get(key);
     }
 
@@ -174,7 +173,7 @@ public class VariantDictionary {
      * @param key the key to get
      * @return the entry corresponding to the key
      */
-    public @NotNull Entry mustGet(@NotNull String key) {
+    public Entry mustGet(String key) {
         Entry entry = entries.get(key);
         if (entry == null) {
             throw new IllegalArgumentException("There is no entry with key " + key);
@@ -189,14 +188,14 @@ public class VariantDictionary {
      * @param type  the data type of the entry
      * @param value a buffer containing an appropriate entry
      */
-    public void put(@NotNull String key, EntryType type, byte @NotNull [] value) {
+    public void put(String key, EntryType type, byte[] value) {
         entries.put(checkNotNull(key), new Entry(type, checkNotNull(value)));
     }
 
     /**
      * Put a UUID under the key defined
      */
-    public void putUuid(@NotNull String key, UUID uuid) {
+    public void putUuid(String key, UUID uuid) {
         byte[] buf = new byte[16];
         ByteBuffer bb = ByteBuffer.wrap(buf);
         bb.putLong(0, uuid.getMostSignificantBits());
@@ -207,14 +206,14 @@ public class VariantDictionary {
     /**
      * Put a byte array under the key defined
      */
-    public void putByteArray(@NotNull String key, byte @NotNull [] value) {
+    public void putByteArray(String key, byte[] value) {
         entries.put(checkNotNull(key, knn), new Entry(ARRAY, value));
     }
 
     /**
      * Put a long as a signed64 under the key defined
      */
-    public void putLong(@NotNull String key, long value) {
+    public void putLong(String key, long value) {
         byte[] buf = new byte[8];
         ByteBuffer bb = ByteBuffer.wrap(buf).order(ByteOrder.LITTLE_ENDIAN);
         bb.putLong(value);
@@ -223,20 +222,20 @@ public class VariantDictionary {
     /**
      * Put a long as an unsigned64 under the key defined
      */
-    public void putULong(@NotNull String key, long value) {
+    public void putULong(String key, long value) {
         byte[] buf = new byte[8];
         ByteBuffer bb = ByteBuffer.wrap(buf).order(ByteOrder.LITTLE_ENDIAN);
         bb.putLong(value);
         entries.put(checkNotNull(key, knn), new Entry(UINT64, buf));
     }
 
-    public void putInt(@NotNull String key, int value) {
+    public void putInt(String key, int value) {
         byte[] buf = new byte[4];
         ByteBuffer bb = ByteBuffer.wrap(buf).order(ByteOrder.LITTLE_ENDIAN);
         bb.putInt(value);
         entries.put(checkNotNull(key, knn), new Entry(INT32, buf));
     }
-    public void putUInt(@NotNull String key, int value) {
+    public void putUInt(String key, int value) {
         byte[] buf = new byte[4];
         ByteBuffer bb = ByteBuffer.wrap(buf).order(ByteOrder.LITTLE_ENDIAN);
         bb.putInt(value);

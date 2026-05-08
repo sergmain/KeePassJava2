@@ -17,8 +17,7 @@
 
 package org.linguafranca.pwdb.basic;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.linguafranca.pwdb.Database;
 import org.linguafranca.pwdb.Entry;
 import org.linguafranca.pwdb.Group;
@@ -48,12 +47,12 @@ public class BasicGroup extends AbstractGroup {
         this.icon = new BasicIcon();
         this.name = "";
     }
-    BasicGroup(@NotNull BasicDatabase database) {
+    BasicGroup(BasicDatabase database) {
         this();
         this.database = database;
     }
 
-    BasicGroup(@NotNull BasicDatabase database, String name) {
+    BasicGroup(BasicDatabase database, String name) {
         this(database);
         this.name = name;
     }

@@ -23,7 +23,6 @@ import static org.linguafranca.pwdb.security.Encryption.transformHmacKey;
 import java.io.*;
 import java.nio.ByteOrder;
 import javax.crypto.Mac;
-import org.jetbrains.annotations.NotNull;
 import com.google.common.io.LittleEndianDataOutputStream;
 import org.linguafranca.pwdb.format.Helpers;
 
@@ -157,7 +156,7 @@ public class HmacBlockOutputStream extends FilterOutputStream {
     }
 
     @Override
-    public void write(byte @NotNull [] b, int offset, int count) throws IOException {
+    public void write(byte[] b, int offset, int count) throws IOException {
         put(b, offset, count);
     }
 

@@ -3,6 +3,7 @@ build
 .vscode/*
 *.versionsBackup
 **/target
+.idea
 
 #settings.gradle
 #gradlew

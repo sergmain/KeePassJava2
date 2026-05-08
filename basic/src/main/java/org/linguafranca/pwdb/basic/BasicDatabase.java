@@ -17,7 +17,7 @@
 
 package org.linguafranca.pwdb.basic;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.linguafranca.pwdb.*;
 import org.linguafranca.pwdb.format.KdbxHeader;
 import org.linguafranca.pwdb.format.KdbxSerializer;

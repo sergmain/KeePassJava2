@@ -17,8 +17,6 @@
 
 package org.linguafranca.pwdb.hashedblock;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.io.ByteArrayInputStream;
 import java.io.EOFException;
 import java.io.IOException;
@@ -86,7 +84,7 @@ public class HashedBlockInputStream extends InputStream {
     }
 
     @Override
-    public int read(@NotNull byte[] b, int offset, int length) throws IOException {
+    public int read(byte[] b, int offset, int length) throws IOException {
         return get(b, offset, length);
     }
 

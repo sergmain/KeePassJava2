@@ -22,8 +22,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
-import org.jetbrains.annotations.NotNull;
-
 import org.linguafranca.pwdb.Entry;
 import org.linguafranca.pwdb.Icon;
 import org.linguafranca.pwdb.PropertyValue;
@@ -326,7 +324,7 @@ public class KdbxEntry extends AbstractEntry {
     }
 
     @Override
-    public @NotNull UUID getUuid() {
+    public UUID getUuid() {
         return uuid;
     }
 
