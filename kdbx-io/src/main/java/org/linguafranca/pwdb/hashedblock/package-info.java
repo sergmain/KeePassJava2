@@ -14,14 +14,6 @@
  * limitations under the License.
  *
  */
-
-/**
- * This package contains the interfaces that define the org.linguafranca Database API.
- * <p>
- * The API is designed to be a simple, low-level, read-write API for password databases.
- * <p>
- * Class instances of the interfaces are contained in the sub-packages of this package.
- */
 @NullMarked
 package org.linguafranca.pwdb.hashedblock;
 

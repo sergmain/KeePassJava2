@@ -17,7 +17,7 @@
 
 package org.linguafranca.pwdb.kdbx;
 
-import com.google.common.io.CharStreams;
+import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
 import org.linguafranca.pwdb.Credentials;
 import org.linguafranca.pwdb.format.KdbxCredentials;
@@ -44,9 +44,10 @@ public class KdbxSerializerTest {
     @Test
     public void testGetPlainTextInputStream() throws Exception {
         InputStream inputStream = getClass().getClassLoader().getResourceAsStream("Attachment.kdbx");
+        assertNotNull(inputStream);
         Credentials credentials = new KdbxCredentials("123".getBytes());
         InputStream decryptedInputStream = KdbxSerializer.createUnencryptedInputStream(credentials, new KdbxHeader(), inputStream);
-        printStream.println(CharStreams.toString(new InputStreamReader(decryptedInputStream, StandardCharsets.UTF_8)));
+        printStream.println(IOUtils.toString(decryptedInputStream, StandardCharsets.UTF_8));
     }
 
     /**
@@ -55,9 +56,10 @@ public class KdbxSerializerTest {
     @Test
     public void testGetPlainTextInputStream2() throws Exception {
         InputStream inputStream = getClass().getClassLoader().getResourceAsStream("V4-ChaCha20-AES.kdbx");
+        assertNotNull(inputStream);
         Credentials credentials = new KdbxCredentials("123".getBytes());
         InputStream decryptedInputStream = KdbxSerializer.createUnencryptedInputStream(credentials, new KdbxHeader(), inputStream);
-        printStream.println(CharStreams.toString(new InputStreamReader(decryptedInputStream, StandardCharsets.UTF_8)));
+        printStream.println(IOUtils.toString(decryptedInputStream, StandardCharsets.UTF_8));
     }
 
 

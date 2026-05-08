@@ -17,9 +17,9 @@
 
 package org.linguafranca.pwdb.format;
 
-import com.google.common.io.ByteStreams;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.codec.binary.Hex;
+import org.apache.commons.io.IOUtils;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -156,7 +156,7 @@ public class Helpers {
         ByteArrayInputStream bais = new ByteArrayInputStream(content);
         try {
             GZIPInputStream g = new GZIPInputStream(bais);
-            return ByteStreams.toByteArray(g);
+            return IOUtils.toByteArray(g);
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }

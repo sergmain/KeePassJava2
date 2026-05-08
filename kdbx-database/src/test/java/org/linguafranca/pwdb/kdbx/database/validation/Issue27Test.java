@@ -17,8 +17,7 @@
 
 package org.linguafranca.pwdb.kdbx.database.validation;
 
-import com.google.common.io.CharStreams;
-import org.junit.jupiter.api.Disabled;
+import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
 import org.linguafranca.pwdb.Entry;
 import org.linguafranca.pwdb.format.Helpers;
@@ -74,9 +73,10 @@ public class Issue27Test {
     @Test
     public void testIssue27XML() throws IOException {
 
-        InputStream is = this.getClass().getClassLoader().getResourceAsStream("issue-27/bogus-timestamp2.kdbx");
+        InputStream is = Issue27Test.class.getClassLoader().getResourceAsStream("issue-27/bogus-timestamp2.kdbx");
         KdbxCredentials creds = new KdbxCredentials("passwordless".getBytes());
         InputStream plainText = KdbxSerializer.createUnencryptedInputStream(creds,new KdbxHeader(), is);
-        printStream.println(CharStreams.toString(new InputStreamReader(plainText, StandardCharsets.UTF_8)));
+        String string =  IOUtils.toString(plainText, StandardCharsets.UTF_8);
+        printStream.println(string);
     }
 }

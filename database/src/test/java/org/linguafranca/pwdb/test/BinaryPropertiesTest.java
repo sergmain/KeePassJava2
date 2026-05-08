@@ -17,7 +17,7 @@
 
 package org.linguafranca.pwdb.test;
 
-import com.google.common.io.ByteStreams;
+import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
 import org.linguafranca.pwdb.Credentials;
 import org.linguafranca.pwdb.Database;
@@ -59,7 +59,7 @@ public interface BinaryPropertiesTest {
         byte[] letterJ = entry.getBinaryProperty("letter J.jpeg");
         InputStream testFile = getClass().getClassLoader().getResourceAsStream("letter J.jpeg");
         assert testFile != null;
-        byte[] original = ByteStreams.toByteArray(testFile);
+        byte[] original = IOUtils.toByteArray(testFile);
         assertArrayEquals(original, letterJ);
     }
 
@@ -72,7 +72,7 @@ public interface BinaryPropertiesTest {
         byte[] letterL = entry.getBinaryProperty("letter L.jpeg");
         InputStream testFile = getClass().getClassLoader().getResourceAsStream("letter L.jpeg");
         assert testFile != null;
-        byte[] original = ByteStreams.toByteArray(testFile);
+        byte[] original = IOUtils.toByteArray(testFile);
         assertArrayEquals(original, letterL);
     }
 
@@ -83,7 +83,7 @@ public interface BinaryPropertiesTest {
     default void setBinaryProperty() throws Exception {
         InputStream testFile = getClass().getClassLoader().getResourceAsStream("letter L.jpeg");
         assert testFile != null;
-        byte[] original = ByteStreams.toByteArray(testFile);
+        byte[] original = IOUtils.toByteArray(testFile);
         Entry entry = getDatabase().findEntries("Test attachment").get(0);
         entry.setBinaryProperty("letter L.jpeg", original);
         byte[] letterL = entry.getBinaryProperty("letter L.jpeg");
@@ -160,7 +160,7 @@ public interface BinaryPropertiesTest {
         database1.getRootGroup().addEntry(entry);
         InputStream testFile = getClass().getClassLoader().getResourceAsStream("letter J.jpeg");
         assert testFile != null;
-        byte[] letterJ = ByteStreams.toByteArray(testFile);
+        byte[] letterJ = IOUtils.toByteArray(testFile);
         entry.setBinaryProperty("letter J.jpeg", letterJ);
         saveDatabase(database1, getCredentials("123".getBytes()), Files.newOutputStream(file));
 

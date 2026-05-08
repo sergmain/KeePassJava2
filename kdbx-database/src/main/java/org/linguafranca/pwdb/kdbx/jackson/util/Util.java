@@ -17,7 +17,7 @@
 
 package org.linguafranca.pwdb.kdbx.jackson.util;
 
-import com.google.common.io.CharStreams;
+import org.apache.commons.io.IOUtils;
 import org.linguafranca.pwdb.Credentials;
 import org.linguafranca.pwdb.Database;
 import org.linguafranca.pwdb.StreamFormat;
@@ -51,14 +51,17 @@ public class Util {
     }
 
     public static String streamToString(InputStream inputStream) throws IOException {
-        return CharStreams.toString(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
+        return IOUtils.toString(inputStream, StandardCharsets.UTF_8);
     }
 
     /**
      * Example shows how to list XML from a database (but not decrypted passwords)
      */
     public static void listDatabase(String resourceName, Credentials creds, OutputStream outputStream) throws IOException {
-        KdbxDatabase database = KdbxDatabase.load(creds, Util.class.getClassLoader().getResourceAsStream(resourceName));
+        KdbxDatabase database;
+        try (InputStream inputStream = Util.class.getClassLoader().getResourceAsStream(resourceName)) {
+            database = KdbxDatabase.load(creds, inputStream);
+        }
         database.save(new StreamFormat.None(), new KdbxCredentials.None(), outputStream);
     }
 
@@ -66,7 +69,10 @@ public class Util {
      * Example shows how to list XML from a database using specified loader
      */
     public static void listDatabase(DatabaseLoader loader, String resourceName, Credentials creds, OutputStream outputStream) throws IOException {
-        Database database = loader.load(creds, Util.class.getClassLoader().getResourceAsStream(resourceName));
+        Database database;
+        try (InputStream inputStream = Util.class.getClassLoader().getResourceAsStream(resourceName)) {
+            database = loader.load(creds, inputStream);
+        }
         database.save(new StreamFormat.None(), new KdbxCredentials.None(), outputStream);
         outputStream.flush();
     }

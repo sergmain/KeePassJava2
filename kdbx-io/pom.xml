@@ -41,6 +41,11 @@
             <artifactId>commons-codec</artifactId>
 		</dependency>
         <dependency>
+            <!--License	Apache 2.0-->
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.linguafranca.pwdb</groupId>
             <artifactId>database</artifactId>
             <version>${project.version}</version>

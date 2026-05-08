@@ -23,8 +23,8 @@ import static org.linguafranca.pwdb.security.Encryption.transformHmacKey;
 import java.io.*;
 import java.nio.ByteOrder;
 import javax.crypto.Mac;
-import com.google.common.io.LittleEndianDataOutputStream;
 import org.linguafranca.pwdb.format.Helpers;
+import org.linguafranca.pwdb.utils.SwappedDataOutputStream;
 
 /**
  * Takes a stream of (encrypted GZIPped) data and formats it as HMAC Hashed Blocks to the
@@ -76,7 +76,7 @@ public class HmacBlockOutputStream extends FilterOutputStream {
         this.key = key;
         this.byteOrder = littleEndian ? ByteOrder.LITTLE_ENDIAN : ByteOrder.BIG_ENDIAN;
         if (this.byteOrder.equals(ByteOrder.LITTLE_ENDIAN)) {
-            this.output = new LittleEndianDataOutputStream(out);
+            this.output = new SwappedDataOutputStream(out);
         } else {
             this.output = new DataOutputStream(out);
         }

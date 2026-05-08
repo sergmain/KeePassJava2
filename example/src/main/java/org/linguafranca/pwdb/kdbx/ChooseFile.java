@@ -17,7 +17,6 @@
 
 package org.linguafranca.pwdb.kdbx;
 
-import com.google.common.base.Strings;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.format.KdbxHeader;
 import org.linguafranca.pwdb.format.KdbxSerializer;
@@ -81,7 +80,7 @@ public class ChooseFile {
                     null,
                     null,
                     "123");
-            if (Strings.isNullOrEmpty(s)) {
+            if (s==null || s.isEmpty()) {
                 return;
             }
             logger.info("Opening {}", fc.getSelectedFile().getPath());
