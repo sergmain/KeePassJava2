@@ -19,6 +19,7 @@ package org.linguafranca.pwdb.kdbx.database.validation;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.kdbx.jackson.KdbxDatabase;
 
@@ -34,18 +35,18 @@ import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 @Execution(CONCURRENT)
 public class Issue70Test {
 
-    public static final String TEST_RESOURCE1 = "issue-70/test2.kdbx";
+    public static final String TEST_RESOURCE1 = "/issue-70/test2.kdbx";
     public static final KdbxCredentials CREDENTIALS1 = new KdbxCredentials("KeePassJava2".getBytes());
-    public static final String TEST_RESOURCE2 = "Database-4.1-123.kdbx";
-    public static final KdbxCredentials CREDENTIALS2 = new KdbxCredentials("123".getBytes());
-    public static final String TEST_RESOURCE3 = "issue-70/test-hugoo10.kdbx";
+    public static final String TEST_RESOURCE2 = "/Database-4.1-123.kdbx";
+    public static final KdbxCredentials CREDENTIALS2 = new KdbxCredentials(KdbConsts.PASSWORD_BYTES);
+    public static final String TEST_RESOURCE3 = "/issue-70/test-hugoo10.kdbx";
     public static final KdbxCredentials CREDENTIALS3 = new KdbxCredentials("test".getBytes());
 
 
     /* custom data missing from meta */
     @Test
     public void testCustomData() throws IOException {
-        try (InputStream inputStream = this.getClass().getClassLoader().getResourceAsStream(TEST_RESOURCE1)) {
+        try (InputStream inputStream = Issue70Test.class.getResourceAsStream(TEST_RESOURCE1)) {
             assertNotNull(inputStream);
             KdbxDatabase database = KdbxDatabase.load(CREDENTIALS1, inputStream);
         }
@@ -53,7 +54,7 @@ public class Issue70Test {
 
     @Test
     public void testFileFormat_4_1() throws IOException {
-       try (InputStream inputStream = this.getClass().getClassLoader().getResourceAsStream(TEST_RESOURCE2)){
+       try (InputStream inputStream = Issue70Test.class.getResourceAsStream(TEST_RESOURCE2)){
            assertNotNull(inputStream);
             KdbxDatabase database = KdbxDatabase.load(CREDENTIALS2, inputStream);
        }
@@ -62,7 +63,7 @@ public class Issue70Test {
     /* custom data missing from entry definition */
     @Test
     public void testCustomData2() throws IOException {
-        try (InputStream inputStream = this.getClass().getClassLoader().getResourceAsStream(TEST_RESOURCE3)){
+        try (InputStream inputStream = Issue70Test.class.getResourceAsStream(TEST_RESOURCE3)){
             assertNotNull(inputStream);
             KdbxDatabase database = KdbxDatabase.load(CREDENTIALS3, inputStream);
         }

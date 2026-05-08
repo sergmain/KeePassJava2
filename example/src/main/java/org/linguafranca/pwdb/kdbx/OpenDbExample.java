@@ -18,6 +18,7 @@
 package org.linguafranca.pwdb.kdbx;
 
 import org.linguafranca.pwdb.Database;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.Visitor;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.kdbx.jackson.KdbxDatabase;
@@ -51,7 +52,7 @@ public class OpenDbExample {
     }
 
     private static void testDb (DbLoader loader, String label, int loads, int iterations) throws Exception {
-        KdbxCredentials creds = new KdbxCredentials("123".getBytes());
+        KdbxCredentials creds = new KdbxCredentials(KdbConsts.PASSWORD_BYTES);
         long start = System.currentTimeMillis();
         for (int i=0; i < loads; i++) {
             try (InputStream inputStream = OpenDbExample.class.getClassLoader().getResourceAsStream("test1.kdbx")) {

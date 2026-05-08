@@ -21,6 +21,7 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.input.SwappedDataInputStream;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.format.KdbxHeader;
 import org.linguafranca.pwdb.format.KdbxSerializer;
@@ -47,7 +48,7 @@ public class KdbxHeaderTest {
         assertNotNull(inputStream);
         KdbxHeader header = KdbxSerializer.readOuterHeader(inputStream, new KdbxHeader());
         printStream.println("Version " + header.getVersion());
-        KdbxCredentials creds = new KdbxCredentials("123".getBytes());
+        KdbxCredentials creds = new KdbxCredentials(KdbConsts.PASSWORD_BYTES);
         KdbxSerializer.readOuterHeaderVerification(header, creds, new SwappedDataInputStream(inputStream));
         HmacBlockInputStream hmacBlockInputStream = new HmacBlockInputStream(header.getHmacKey(creds), inputStream, true);
         String string =  IOUtils.toString(hmacBlockInputStream, StandardCharsets.UTF_8);

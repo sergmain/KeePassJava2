@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.Credentials;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.StreamFormat;
 import org.linguafranca.pwdb.format.Helpers;
 import org.linguafranca.pwdb.format.KdbxCredentials;
@@ -30,6 +31,7 @@ import org.linguafranca.pwdb.kdbx.jackson.util.Util;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -43,14 +45,18 @@ import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 @Execution(CONCURRENT)
 public class Issue33Test {
 
-    public static final String TEST_RESOURCE = "V4-AES-Argon2-CustomIcon.kdbx";
-    public static final KdbxCredentials CREDENTIALS = new KdbxCredentials("123".getBytes());
+    public static final String TEST_RESOURCE = "/V4-AES-Argon2-CustomIcon.kdbx";
+    public static final KdbxCredentials CREDENTIALS = new KdbxCredentials(KdbConsts.PASSWORD_BYTES);
 
 
     public static void listXml(Path tempPath) throws IOException {
         final Path TEST_XML_FILE = tempPath.resolve("Issue33Source.xml");
 
-        Util.listXml(TEST_RESOURCE, CREDENTIALS, new PrintWriter(System.out));
+        if (System.out==null) {
+            throw new IllegalStateException("(System.out==null)");
+        }
+        PrintWriter printWriter = new PrintWriter(System.out);
+        Util.listXml(TEST_RESOURCE, CREDENTIALS, printWriter);
         Helpers.isV4.set(true);
     }
 
@@ -59,10 +65,12 @@ public class Issue33Test {
         listXml(tempPath);
 
         KdbxDatabase database;
-        try (InputStream inputStream = this.getClass().getClassLoader().getResourceAsStream(TEST_RESOURCE)) {
+        try (InputStream inputStream = Issue33Test.class.getResourceAsStream(TEST_RESOURCE)) {
             assertNotNull(inputStream);
             database = KdbxDatabase.load(CREDENTIALS, inputStream);
         }
-        database.save(new StreamFormat.None(), new Credentials.None(), Files.newOutputStream(tempPath.resolve("Issue33Jackson.xml")));
+        try (OutputStream outputStream = Files.newOutputStream(tempPath.resolve("Issue33Jackson.xml"))) {
+            database.save(new StreamFormat.None(), new Credentials.None(), outputStream);
+        }
     }
 }

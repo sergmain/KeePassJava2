@@ -58,14 +58,12 @@ public class TestUtil {
 
     /**
      * Get a print stream that will not close <code>System.out</code>, but will throw away all output
-     * if "inhibitConsoleOutput" system property has been set - e.g. as a result of using
-     * <code>mvn clean install -P inhibitConsoleOutput</code>.
+     * if "enableConsoleOutput" system property has been not set - e.g. as a result of using
+     * <code>mvn clean install -P enableConsoleOutput</code>.
      */
     public static PrintStream getTestPrintStream() {
-        return Boolean.getBoolean("inhibitConsoleOutput") ?
-                // throw away all output
-                new PrintStream(new NullOutputStream()) :
-                // never close System.out
-                new PrintStream(new UncloseableOutputStream(System.out));
+        return !Boolean.getBoolean("enableConsoleOutput")
+            ? new PrintStream(new UncloseableOutputStream(System.out))
+            : new PrintStream(new NullOutputStream());
     }
 }

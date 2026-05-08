@@ -28,6 +28,7 @@ import java.io.InputStream;
 import java.io.PrintStream;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 import static org.linguafranca.util.TestUtil.getTestPrintStream;
 
@@ -41,12 +42,16 @@ public class Issue38Test {
     public void testV2Keyfile() throws IOException {
         PrintStream printStream = getTestPrintStream();
 
-        InputStream databaseStream = Issue38Test.class.getClassLoader().getResourceAsStream("issue-38/Database.kdbx");
-        InputStream keyStream = Issue38Test.class.getClassLoader().getResourceAsStream("issue-38/Database.keyx");
-        assert keyStream != null;
-        KdbxCredentials creds = new KdbxCredentials("MyPassword".getBytes(), keyStream);
-        assert databaseStream != null;
-        KdbxDatabase database = KdbxDatabase.load(creds, databaseStream);
+        KdbxDatabase database;
+        try (InputStream databaseStream = Issue38Test.class.getResourceAsStream("/issue-38/Database.kdbx")) {
+            KdbxCredentials creds;
+            try (InputStream keyStream = Issue38Test.class.getResourceAsStream("/issue-38/Database.keyx")) {
+                assertNotNull(keyStream);
+                creds = new KdbxCredentials("MyPassword".getBytes(), keyStream);
+            }
+            assertNotNull(databaseStream);
+            database = KdbxDatabase.load(creds, databaseStream);
+        }
         List<? extends Entry> entries = database.findEntries("Sample Entry");
         Entry entry = entries.get(0);
         printStream.println(entry.getTitle());

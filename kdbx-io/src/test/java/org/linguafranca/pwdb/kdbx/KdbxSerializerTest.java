@@ -20,6 +20,7 @@ package org.linguafranca.pwdb.kdbx;
 import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
 import org.linguafranca.pwdb.Credentials;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.format.KdbxHeader;
 import org.linguafranca.pwdb.format.KdbxSerializer;
@@ -45,7 +46,7 @@ public class KdbxSerializerTest {
     public void testGetPlainTextInputStream() throws Exception {
         InputStream inputStream = getClass().getClassLoader().getResourceAsStream("Attachment.kdbx");
         assertNotNull(inputStream);
-        Credentials credentials = new KdbxCredentials("123".getBytes());
+        Credentials credentials = new KdbxCredentials(KdbConsts.PASSWORD_BYTES);
         InputStream decryptedInputStream = KdbxSerializer.createUnencryptedInputStream(credentials, new KdbxHeader(), inputStream);
         printStream.println(IOUtils.toString(decryptedInputStream, StandardCharsets.UTF_8));
     }
@@ -57,7 +58,7 @@ public class KdbxSerializerTest {
     public void testGetPlainTextInputStream2() throws Exception {
         InputStream inputStream = getClass().getClassLoader().getResourceAsStream("V4-ChaCha20-AES.kdbx");
         assertNotNull(inputStream);
-        Credentials credentials = new KdbxCredentials("123".getBytes());
+        Credentials credentials = new KdbxCredentials(KdbConsts.PASSWORD_BYTES);
         InputStream decryptedInputStream = KdbxSerializer.createUnencryptedInputStream(credentials, new KdbxHeader(), inputStream);
         printStream.println(IOUtils.toString(decryptedInputStream, StandardCharsets.UTF_8));
     }
@@ -71,7 +72,7 @@ public class KdbxSerializerTest {
     public void testCypherTextOutputStream() throws Exception {
         File tempFile = File.createTempFile("test", "test");
         OutputStream testStream = new FileOutputStream(tempFile);
-        Credentials credentials = new KdbxCredentials("123".getBytes());
+        Credentials credentials = new KdbxCredentials(KdbConsts.PASSWORD_BYTES);
         OutputStream outputStream = KdbxSerializer.createEncryptedOutputStream(credentials, new KdbxHeader(), testStream);
 
         outputStream.write("Hello World\n".getBytes());
@@ -91,7 +92,7 @@ public class KdbxSerializerTest {
     public void testCypherTextOutputStream2() throws Exception {
         File tempFile = File.createTempFile("test", "test");
         OutputStream testStream = new FileOutputStream(tempFile);
-        Credentials credentials = new KdbxCredentials("123".getBytes());
+        Credentials credentials = new KdbxCredentials(KdbConsts.PASSWORD_BYTES);
         KdbxHeader kdbxHeader = new KdbxHeader(4);
         OutputStream outputStream = KdbxSerializer.createEncryptedOutputStream(credentials, kdbxHeader, testStream);
 

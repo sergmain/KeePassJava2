@@ -18,10 +18,7 @@
 package org.linguafranca.pwdb.test;
 
 import org.junit.jupiter.api.Test;
-import org.linguafranca.pwdb.Credentials;
-import org.linguafranca.pwdb.Database;
-import org.linguafranca.pwdb.Entry;
-import org.linguafranca.pwdb.Visitor;
+import org.linguafranca.pwdb.*;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -58,7 +55,7 @@ public interface Test123Test {
         Database database;
         try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(getFileName())) {
             assertNotNull(inputStream);
-            database = db.loadDatabase(db.getCredentials("123".getBytes()), inputStream);
+            database = db.loadDatabase(db.getCredentials(KdbConsts.PASSWORD_BYTES), inputStream);
         }
         // visit all groups and entries and list them to console
         database.visit(new Visitor.Print(getTestPrintStream()));

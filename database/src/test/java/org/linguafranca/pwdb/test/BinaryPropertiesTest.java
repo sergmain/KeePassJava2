@@ -21,6 +21,7 @@ import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
 import org.linguafranca.pwdb.Database;
 import org.linguafranca.pwdb.Entry;
+import org.linguafranca.pwdb.KdbConsts;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -142,9 +143,9 @@ public interface BinaryPropertiesTest {
         DatabaseTestBase testBase = getDbFunc().get();
 
         Path file = Files.createTempFile("test8", "tmp");
-        testBase.saveDatabase(testBase.getDatabase(), testBase.getCredentials("123".getBytes()), Files.newOutputStream(file));
+        testBase.saveDatabase(testBase.getDatabase(), testBase.getCredentials(KdbConsts.PASSWORD_BYTES), Files.newOutputStream(file));
 
-        Database db = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), Files.newInputStream(file));
+        Database db = testBase.loadDatabase(testBase.getCredentials(KdbConsts.PASSWORD_BYTES), Files.newInputStream(file));
         Entry newEntry = db.findEntries("Test attachment").get(0);
         assertArrayEquals(new String[]{"letter J.jpeg"}, newEntry.getBinaryPropertyNames().toArray());
         Entry oldEntry = testBase.getDatabase().findEntries("Test attachment").get(0);
@@ -173,9 +174,9 @@ public interface BinaryPropertiesTest {
         assert testFile != null;
         byte[] letterJ = IOUtils.toByteArray(testFile);
         entry.setBinaryProperty("letter J.jpeg", letterJ);
-        testBase.saveDatabase(database1, testBase.getCredentials("123".getBytes()), Files.newOutputStream(file));
+        testBase.saveDatabase(database1, testBase.getCredentials(KdbConsts.PASSWORD_BYTES), Files.newOutputStream(file));
 
-        Database db = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), Files.newInputStream(file));
+        Database db = testBase.loadDatabase(testBase.getCredentials(KdbConsts.PASSWORD_BYTES), Files.newInputStream(file));
         Entry entry1 = db.findEntries("Test attachment").get(0);
         // just one property
         assertArrayEquals(new String[]{"letter J.jpeg"}, entry1.getBinaryPropertyNames().toArray());

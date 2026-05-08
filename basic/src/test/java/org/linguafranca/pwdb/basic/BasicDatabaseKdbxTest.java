@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.Database;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.format.KdbxHeader;
 import org.linguafranca.pwdb.format.KdbxSerializer;
@@ -57,10 +58,10 @@ public class BasicDatabaseKdbxTest {
                 .addProperty(USER_NAME,"user");
 
         Path dbPath = tempPath.resolve("test.kdbx");
-        db.save(new KdbxStreamFormat(), new KdbxCredentials("123".getBytes()), Files.newOutputStream(dbPath));
+        db.save(new KdbxStreamFormat(), new KdbxCredentials(KdbConsts.PASSWORD_BYTES), Files.newOutputStream(dbPath));
 
         KdbxHeader header = new KdbxHeader();
-        InputStream unencryptedInputStream = KdbxSerializer.createUnencryptedInputStream(new KdbxCredentials("123".getBytes()),
+        InputStream unencryptedInputStream = KdbxSerializer.createUnencryptedInputStream(new KdbxCredentials(KdbConsts.PASSWORD_BYTES),
                 header, Files.newInputStream(dbPath));
 
         BasicDatabaseSerializer.Xml xml = new BasicDatabaseSerializer.Xml(header.getInnerStreamEncryptor());

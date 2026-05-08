@@ -18,11 +18,15 @@
 package org.linguafranca.pwdb.test;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.linguafranca.pwdb.Database;
 import org.linguafranca.pwdb.Entry;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.PropertyValue;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -105,7 +109,7 @@ public interface ProtectedPropertyTest2 {
     }
 
     @Test
-    default void expectedStorageType() throws IOException {
+    default void expectedStorageType(@TempDir Path tempPath) throws IOException {
         DatabaseTestBase testBase = getDbFunc().get();
 
         if (!testBase.getDatabase().supportsPropertyValueStrategy()) {
@@ -145,14 +149,18 @@ public interface ProtectedPropertyTest2 {
 
         // Save database
 
-        FileOutputStream fos = new FileOutputStream("testOutput/test9.kdbx");
-        testBase.saveDatabase(testBase.getDatabase(), testBase.getCredentials("123".getBytes()), fos);
-        fos.flush();
-        fos.close();
+        Path dbPath = tempPath.resolve("test9.kdbx");
+        try (OutputStream fos = Files.newOutputStream(dbPath)) {
+            testBase.saveDatabase(testBase.getDatabase(), testBase.getCredentials(KdbConsts.PASSWORD_BYTES), fos);
+            fos.flush();
+            fos.close();
+        }
 
         // reload database, "random" is still protected even though it's not protected by default
-        FileInputStream fis = new FileInputStream("testOutput/test9.kdbx");
-        Database input = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), fis);
+        Database input;
+        try (InputStream fis = Files.newInputStream(dbPath)) {
+            input = testBase.loadDatabase(testBase.getCredentials(KdbConsts.PASSWORD_BYTES), fis);
+        }
 
         List<? extends Entry> entries = input.findEntries("random");
         assertEquals(1, entries.size());

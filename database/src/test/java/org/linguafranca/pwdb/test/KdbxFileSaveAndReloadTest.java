@@ -20,10 +20,12 @@ package org.linguafranca.pwdb.test;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.linguafranca.pwdb.*;
 
 import java.io.*;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -48,7 +50,7 @@ public interface KdbxFileSaveAndReloadTest {
      * and also verifies that saving doesn't alter the contents
      */
     @Test
-    default void saveAndReloadTest() throws IOException {
+    default void saveAndReloadTest(@TempDir Path tempPath) throws IOException {
         DatabaseTestBase testBase = getDbFunc().get();
 
         long now = System.currentTimeMillis();
@@ -58,18 +60,21 @@ public interface KdbxFileSaveAndReloadTest {
         verifyContents(output);
         //output.save(new StreamFormat.None(), new Credentials.None(), printStream);
 
-        FileOutputStream fos = new FileOutputStream("testOutput/test1.kdbx");
-        testBase.saveDatabase(output, testBase.getCredentials("123".getBytes()), fos);
-        assertFalse(output.isDirty());
-        fos.flush();
-        fos.close();
+        Path dbPath = tempPath.resolve("test1.kdbx");
+        try (OutputStream fos = Files.newOutputStream(dbPath)) {
+            testBase.saveDatabase(output, testBase.getCredentials(KdbConsts.PASSWORD_BYTES), fos);
+            assertFalse(output.isDirty());
+            fos.flush();
+            fos.close();
+        }
         // make sure that saving didn't mess up content
         verifyContents(output);
         //output.save(new StreamFormat.None(), new Credentials.None(), printStream);
 
-
-        FileInputStream fis = new FileInputStream("testOutput/test1.kdbx");
-        Database input = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), fis);
+        Database input;
+        try (InputStream fis = Files.newInputStream(dbPath)) {
+            input = testBase.loadDatabase(testBase.getCredentials(KdbConsts.PASSWORD_BYTES), fis);
+        }
         verifyContents(input);
     }
 
@@ -77,13 +82,13 @@ public interface KdbxFileSaveAndReloadTest {
      * Test verifies that attachments are saved and reloaded correctly
      */
     @Test
-    default void saveAndReloadTest2() throws IOException {
+    default void saveAndReloadTest2(@TempDir Path tempDir) throws IOException {
         DatabaseTestBase testBase = getDbFunc().get();
 
         Database attachment;
         try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("Attachment.kdbx")) {
             assertNotNull(inputStream);
-            attachment = testBase.loadDatabase(testBase.getCredentials("123".getBytes()),
+            attachment = testBase.loadDatabase(testBase.getCredentials(KdbConsts.PASSWORD_BYTES),
                 inputStream);
         }
 
@@ -98,13 +103,17 @@ public interface KdbxFileSaveAndReloadTest {
         entry.setBinaryProperty("letter L.jpeg", content);
         assertArrayEquals(new String[] {"letter J.jpeg", "letter L.jpeg"}, entry.getBinaryPropertyNames().toArray());
 
-        FileOutputStream fos = new FileOutputStream("testOutput/test2.kdbx");
-        testBase.saveDatabase(attachment, testBase.getCredentials("123".getBytes()), fos);
-        fos.flush();
-        fos.close();
+        Path dbPath = tempDir.resolve("test2.kdbx");
+        try (OutputStream fos = Files.newOutputStream(dbPath)) {
+            testBase.saveDatabase(attachment, testBase.getCredentials(KdbConsts.PASSWORD_BYTES), fos);
+            fos.flush();
+            fos.close();
+        }
 
-        FileInputStream fis = new FileInputStream("testOutput/test2.kdbx");
-        Database input = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), fis);
+        Database input;
+        try (InputStream fis = Files.newInputStream(dbPath)) {
+            input = testBase.loadDatabase(testBase.getCredentials(KdbConsts.PASSWORD_BYTES), fis);
+        }
 
         entry = input.findEntries("Test attachment").get(0);
         assertArrayEquals(new String[] {"letter J.jpeg", "letter L.jpeg"}, entry.getBinaryPropertyNames().toArray());
@@ -121,21 +130,26 @@ public interface KdbxFileSaveAndReloadTest {
      * Test verifies that database is saved with same encryption that it was loaded with
      */
     @Test
-    default void saveAndReloadTest3() throws IOException {
+    default void saveAndReloadTest3(@TempDir Path tempPath) throws IOException {
         DatabaseTestBase testBase = getDbFunc().get();
 
         for (String resource: testFiles) {
             Database database;
             try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resource)) {
                 assertNotNull(inputStream);
-                database = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), inputStream);
+                database = testBase.loadDatabase(testBase.getCredentials(KdbConsts.PASSWORD_BYTES), inputStream);
             }
             StreamFormat<?> format1 = database.getStreamFormat();
 
-            database.save(testBase.getCredentials("123".getBytes()), Files.newOutputStream(Paths.get("testOutput/test3.kdbx")));
+            Path dbPath = tempPath.resolve("test3.kdbx");
+            try (OutputStream outputStream = Files.newOutputStream(dbPath)) {
+                database.save(testBase.getCredentials(KdbConsts.PASSWORD_BYTES), outputStream);
+            }
 
-            FileInputStream fis = new FileInputStream("testOutput/test3.kdbx");
-            Database input = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), fis);
+            Database input;
+            try (InputStream fis = Files.newInputStream(dbPath)) {
+                input = testBase.loadDatabase(testBase.getCredentials(KdbConsts.PASSWORD_BYTES), fis);
+            }
             StreamFormat<?> format2 = input.getStreamFormat();
             assertTrue(verifyStreamFormat(format1, format2));
         }
@@ -191,13 +205,15 @@ public interface KdbxFileSaveAndReloadTest {
      * @throws IOException when naughty
      */
     @Disabled
-    default void saveNewDatabase () throws IOException {
+    default void saveNewDatabase(@TempDir Path tempPath) throws IOException {
         DatabaseTestBase testBase = getDbFunc().get();
 
         Database database = createNewDatabase();
 
-        FileOutputStream outputStream = new FileOutputStream("compatibility.kdbx");
-        testBase.saveDatabase(database, testBase.getCredentials("123".getBytes()), outputStream);
+        Path dbPath = tempPath.resolve("compatibility.kdbx");
+        try (OutputStream outputStream = Files.newOutputStream(dbPath)) {
+            testBase.saveDatabase(database, testBase.getCredentials(KdbConsts.PASSWORD_BYTES), outputStream);
+        }
     }
 
     /**

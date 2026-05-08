@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2025. Jo Rabin
+ * Copyright (c) 2025. Sergio Lissner
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,80 +18,93 @@
 
 package org.linguafranca.pwdb.kdbx;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.Execution;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.format.KdbxStreamFormat;
 import org.linguafranca.pwdb.kdbx.jackson.KdbxDatabase;
 import org.linguafranca.pwdb.security.Encryption;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
+import static org.linguafranca.pwdb.kdbx.QuickStart.*;
 
 /**
  * Simple illustration of hooking a SAX parser up to process a KDBX file
  * 
  * @author jo
  */
-public class SimpleQuickStartTest extends QuickStart {
+@Execution(CONCURRENT)
+public class SimpleQuickStartTest {
 
-
-    @BeforeAll
-    public static void ensureOutputDir() throws IOException {
-        Files.createDirectories(Paths.get(TEST_OUTPUT_DIR));
+    @Test
+    public void canonicalQuickstartTest(@TempDir Path tempPath) throws IOException {
+        canonicalQuickStart(tempPath);
     }
 
     @Test
-    public void canonicalQuickstartTest() throws IOException {
-        super.canonicalQuickStart();
+    public void fluentExampleTest() {
+        fluentExample();
     }
 
     @Test
-    public void fluentExampleTest() throws IOException {
-        super.fluentExample();
-    }
-
-    @Test
-    public void saveTest() throws IOException {
-        super.saveKdbx();
+    public void saveTest(@TempDir Path tempPath) throws IOException {
+        saveKdbx(tempPath);
     }
 
     @Test
     public void loadTest() throws IOException {
-        super.loadKdbx();
+        QuickStart.loadKdbx();
     }
 
     @Test
-    public void loadKdbSaveKdbx() throws IOException {
-        super.loadKdbSaveKdbx();
+    public void loadKdbSaveKdbx(@TempDir Path tempPath) throws IOException {
+        QuickStart.loadKdbSaveKdbx(tempPath);
     }
 
     @Test
-    public void loadSave() throws IOException {
-        Path path = Paths.get("testOutput/CHACHA-AES-CHACHA.kdbx");
+    public void loadSave(@TempDir Path tempPath) throws IOException {
+        Path actualTempPath = Files.createTempDirectory("kbdx-");
+        Path path = actualTempPath.resolve("CHACHA-AES-CHACHA.kdbx");
 
-        loadKdbx3SaveKdbx4("test123.kdbx","123".getBytes(), path);
+        QuickStart.loadKdbx3SaveKdbx4("/test123.kdbx", KdbConsts.PASSWORD_BYTES, path);
 
         // load newly created V4 database
-        KdbxDatabase db = KdbxDatabase.load(new KdbxCredentials("123".getBytes()), Files.newInputStream(path));
+        KdbxDatabase db;
+        try (InputStream inputStream = Files.newInputStream(path)) {
+            db = KdbxDatabase.load(new KdbxCredentials(KdbConsts.PASSWORD_BYTES), inputStream);
+        }
+        catch (Throwable t) {
+            System.out.println(path.toAbsolutePath());
+            int _=0;
+            throw new RuntimeException(t);
+        }
         KdbxStreamFormat streamFormat = (KdbxStreamFormat) db.getStreamFormat();
         assertEquals(4, streamFormat.getStreamConfiguration().getVersion());
         assertEquals(Encryption.Cipher.CHA_CHA_20, streamFormat.getStreamConfiguration().getCipherAlgorithm());
         assertEquals(Encryption.KeyDerivationFunction.ARGON2, streamFormat.getStreamConfiguration().getKeyDerivationFunction());
         assertEquals(Encryption.ProtectedStreamAlgorithm.CHA_CHA_20, streamFormat.getStreamConfiguration().getProtectedStreamAlgorithm());
     }
-    @Test
-    public void loadSave2() throws IOException {
-        Path path = Paths.get("testOutput/CHACHA-AES-CHACHA.kdbx");
 
-        loadKdbx4SaveKdbx3("V4-ChaCha20-Argon2-Attachment.kdbx","123".getBytes(), path);
+    @Test
+    public void loadSave2(@TempDir Path tempPath) throws IOException {
+        Path path = tempPath.resolve("CHACHA-AES-CHACHA.kdbx");
+
+        QuickStart.loadKdbx4SaveKdbx3("/V4-ChaCha20-Argon2-Attachment.kdbx", KdbConsts.PASSWORD_BYTES, path);
 
         // load newly created V4 database
-        KdbxDatabase db = KdbxDatabase.load(new KdbxCredentials("123".getBytes()), Files.newInputStream(path));
+        KdbxDatabase db;
+        try (InputStream inputStream = Files.newInputStream(path)) {
+            db = KdbxDatabase.load(new KdbxCredentials(KdbConsts.PASSWORD_BYTES), inputStream);
+        }
         KdbxStreamFormat streamFormat = (KdbxStreamFormat) db.getStreamFormat();
         assertEquals(3, streamFormat.getStreamConfiguration().getVersion());
         assertEquals(Encryption.Cipher.AES, streamFormat.getStreamConfiguration().getCipherAlgorithm());

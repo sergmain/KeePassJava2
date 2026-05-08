@@ -20,6 +20,7 @@ package org.linguafranca.pwdb.kdbx;
 import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
 import org.linguafranca.pwdb.Credentials;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.format.KdbxHeader;
 import org.linguafranca.pwdb.format.KdbxKeyFile;
@@ -118,7 +119,7 @@ public class KdbxKeyFileTest {
         InputStream inputStreamKeyFile = getClass().getClassLoader().getResourceAsStream("kdbx_hash_test.keyx");
         assertNotNull(inputStream);
         assertNotNull(inputStreamKeyFile);
-        Credentials credentials = new KdbxCredentials("123".getBytes(), inputStreamKeyFile);
+        Credentials credentials = new KdbxCredentials(KdbConsts.PASSWORD_BYTES, inputStreamKeyFile);
         InputStream decryptedInputStream = createUnencryptedInputStream(credentials, new KdbxHeader(), inputStream);
         toConsole(decryptedInputStream);
     }
@@ -134,7 +135,7 @@ public class KdbxKeyFileTest {
         assertNotNull(inputStream);
         assertNotNull(inputStreamKeyFile);
         Throwable throwable = assertThrows(RuntimeException.class, () -> {
-            Credentials credentials = new KdbxCredentials("123".getBytes(), inputStreamKeyFile);
+            Credentials credentials = new KdbxCredentials(KdbConsts.PASSWORD_BYTES, inputStreamKeyFile);
             InputStream decryptedInputStream = createUnencryptedInputStream(credentials, new KdbxHeader(), inputStream);
             toConsole(decryptedInputStream);
         });
@@ -149,7 +150,7 @@ public class KdbxKeyFileTest {
         InputStream inputStreamKeyFile = getClass().getClassLoader().getResourceAsStream("random_file");
         assertNotNull(inputStream);
         assertNotNull(inputStreamKeyFile);
-        Credentials credentials = new KdbxCredentials("123".getBytes(), inputStreamKeyFile);
+        Credentials credentials = new KdbxCredentials(KdbConsts.PASSWORD_BYTES, inputStreamKeyFile);
         InputStream decryptedInputStream = createUnencryptedInputStream(credentials, new KdbxHeader(), inputStream);
         toConsole(decryptedInputStream);
     }
@@ -163,7 +164,7 @@ public class KdbxKeyFileTest {
         InputStream inputStreamKeyFile = getClass().getClassLoader().getResourceAsStream("keyfile64");
         assertNotNull(inputStream);
         assertNotNull(inputStreamKeyFile);
-        Credentials credentials = new KdbxCredentials("123".getBytes(), inputStreamKeyFile);
+        Credentials credentials = new KdbxCredentials(KdbConsts.PASSWORD_BYTES, inputStreamKeyFile);
         InputStream decryptedInputStream = createUnencryptedInputStream(credentials, new KdbxHeader(), inputStream);
         toConsole(decryptedInputStream);
     }
@@ -177,7 +178,7 @@ public class KdbxKeyFileTest {
         InputStream inputStreamKeyFile = getClass().getClassLoader().getResourceAsStream("keyfile32");
         assertNotNull(inputStream);
         assertNotNull(inputStreamKeyFile);
-        Credentials credentials = new KdbxCredentials("123".getBytes(), inputStreamKeyFile);
+        Credentials credentials = new KdbxCredentials(KdbConsts.PASSWORD_BYTES, inputStreamKeyFile);
         InputStream decryptedInputStream = createUnencryptedInputStream(credentials, new KdbxHeader(), inputStream);
         toConsole(decryptedInputStream);
     }

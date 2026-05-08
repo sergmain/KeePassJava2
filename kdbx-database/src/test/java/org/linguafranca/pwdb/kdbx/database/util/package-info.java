@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2025. Jo Rabin
+ * Copyright (c) 2026. Sergio Lissner
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,19 +15,7 @@
  * limitations under the License.
  *
  */
+@NullMarked
+package org.linguafranca.pwdb.kdbx.database.util;
 
-package org.linguafranca.pwdb.example;
-
-
-import org.junit.jupiter.api.Test;
-
-import static org.linguafranca.pwdb.PropertyValueUtil.genericTest;
-
-public class SecureCharBufferPropertyValueTest {
-
-    @Test
-    public void storageTest(){
-        genericTest(new SecureCharBufferPropertyValue.Factory(), false);
-    }
-
-}
+import org.jspecify.annotations.NullMarked;

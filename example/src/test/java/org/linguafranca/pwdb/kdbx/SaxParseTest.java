@@ -18,6 +18,8 @@
 package org.linguafranca.pwdb.kdbx;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.xml.sax.SAXException;
 
@@ -26,22 +28,23 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintWriter;
 
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 import static org.linguafranca.util.TestUtil.getTestPrintStream;
 
 /**
  * @author jo
  */
-
+@Execution(CONCURRENT)
 public class SaxParseTest extends SaxParse {
 
-    OutputStream outputStream = getTestPrintStream();
     @Test
     public void exampleSaxParsingV3 () throws IOException, SAXException, ParserConfigurationException {
-        super.exampleSaxParsing("test123.kdbx", new KdbxCredentials("123".getBytes()), new PrintWriter(outputStream));
+        super.exampleSaxParsing("test123.kdbx", new KdbxCredentials(KdbConsts.PASSWORD_BYTES), new PrintWriter(System.out));
     }
+
     @Test
     public void exampleSaxParsingV4 () throws IOException, SAXException, ParserConfigurationException {
-        super.exampleSaxParsing("V4-AES-AES.kdbx", new KdbxCredentials("123".getBytes()), new PrintWriter(outputStream));
+        super.exampleSaxParsing("V4-AES-AES.kdbx", new KdbxCredentials(KdbConsts.PASSWORD_BYTES), new PrintWriter(System.out));
     }
 
 }

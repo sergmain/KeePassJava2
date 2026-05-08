@@ -29,7 +29,9 @@ import org.linguafranca.pwdb.kdbx.jackson.KdbxDatabase;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Objects;
 
+@SuppressWarnings("resource")
 public class Util {
 
     List<Class<? extends Database>> implementations = List.of(KdbxDatabase.class);
@@ -46,8 +48,9 @@ public class Util {
     }
 
     public static InputStream getDecryptedInputStream (String resourceName, Credentials credentials, KdbxHeader header) throws IOException {
-        InputStream is = Util.class.getClassLoader().getResourceAsStream(resourceName);
-        return KdbxSerializer.createUnencryptedInputStream(credentials, header, is);
+        // Don't close inputStream here
+        InputStream is = Util.class.getResourceAsStream(resourceName);
+        return KdbxSerializer.createUnencryptedInputStream(credentials, header, Objects.requireNonNull(is, ()->"resource: "+resourceName));
     }
 
     public static String streamToString(InputStream inputStream) throws IOException {
@@ -59,9 +62,8 @@ public class Util {
      */
     public static void listDatabase(String resourceName, Credentials creds, OutputStream outputStream) throws IOException {
         KdbxDatabase database;
-        try (InputStream inputStream = Util.class.getClassLoader().getResourceAsStream(resourceName)) {
-            database = KdbxDatabase.load(creds, inputStream);
-        }
+        InputStream inputStream = Util.class.getResourceAsStream(resourceName);
+        database = KdbxDatabase.load(creds, Objects.requireNonNull(inputStream, ()->"resource: "+resourceName));
         database.save(new StreamFormat.None(), new KdbxCredentials.None(), outputStream);
     }
 
@@ -70,9 +72,8 @@ public class Util {
      */
     public static void listDatabase(DatabaseLoader loader, String resourceName, Credentials creds, OutputStream outputStream) throws IOException {
         Database database;
-        try (InputStream inputStream = Util.class.getClassLoader().getResourceAsStream(resourceName)) {
-            database = loader.load(creds, inputStream);
-        }
+        InputStream inputStream = Util.class.getResourceAsStream(resourceName);
+        database = loader.load(creds, Objects.requireNonNull(inputStream, ()->"resource: "+resourceName));
         database.save(new StreamFormat.None(), new KdbxCredentials.None(), outputStream);
         outputStream.flush();
     }
@@ -100,8 +101,9 @@ public class Util {
     public static void listKdbxHeaderProperties(String resourceName, PrintWriter printWriter) throws IOException {
         printWriter.format(resourceName + "\n");
         KdbxHeader kdbxHeader = new KdbxHeader();
-        InputStream is = Util.class.getClassLoader().getResourceAsStream(resourceName);
-        KdbxSerializer.readOuterHeader(is, kdbxHeader);
+        try (InputStream is = Util.class.getResourceAsStream(resourceName)) {
+            KdbxSerializer.readOuterHeader(Objects.requireNonNull(is, ()->"resource: "+resourceName), kdbxHeader);
+        }
         printWriter.format("Version: %d\n", kdbxHeader.getVersion());
         printWriter.format("Cipher Algorithm: %s\n", kdbxHeader.getCipherAlgorithm().getName());
         printWriter.format("Key Derivation Function: %s\n", kdbxHeader.getKeyDerivationFunction().getName());

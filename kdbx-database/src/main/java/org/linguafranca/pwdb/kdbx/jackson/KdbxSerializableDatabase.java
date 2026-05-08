@@ -57,15 +57,13 @@ public class KdbxSerializableDatabase implements SerializableDatabase {
 
     public static KeePassFile createEmptyDatabase()  {
 
-        InputStream inputStream = KdbxSerializableDatabase.class.getClassLoader()
-                .getResourceAsStream("base.kdbx.xml");
-        XmlMapper mapper = new XmlMapper();
-        try {
+        try (InputStream inputStream = KdbxSerializableDatabase.class.getClassLoader().getResourceAsStream("base.kdbx.xml")) {
+            XmlMapper mapper = new XmlMapper();
             return mapper.readValue(inputStream, KeePassFile.class);
-        } catch (IOException e) {
+        }
+        catch (IOException e) {
             throw new RuntimeException(e);
         }
-
     }
 
     public KdbxSerializableDatabase() {
@@ -106,7 +104,7 @@ public class KdbxSerializableDatabase implements SerializableDatabase {
             mapper.enable(ToXmlGenerator.Feature.WRITE_XML_DECLARATION);
             mapper.enable(SerializationFeature.INDENT_OUTPUT);
             mapper.disable(SerializationFeature.FAIL_ON_EMPTY_BEANS);
-            mapper.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
+            mapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_EMPTY);
 
             // set the serializer to Woodstox
             System.setProperty("javax.xml.stream.XMLOutputFactory", "com.ctc.wstx.stax.WstxOutputFactory");

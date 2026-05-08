@@ -19,35 +19,40 @@ package org.linguafranca.pwdb.kdbx.database.util;
 
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintWriter;
 
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 import static org.linguafranca.pwdb.kdbx.jackson.util.Util.*;
 import static org.linguafranca.util.TestUtil.getTestPrintStream;
 
+@Execution(CONCURRENT)
 public class UtilTest {
-
-    OutputStream outputStream = getTestPrintStream();
 
     @Test
     public void listDatabaseTest() throws IOException {
-        listDatabase("V3-CustomIcon.kdbx", new KdbxCredentials("123".getBytes()), outputStream);
+        OutputStream outputStream = getTestPrintStream();
+        listDatabase("/V3-CustomIcon.kdbx", new KdbxCredentials(KdbConsts.PASSWORD_BYTES), outputStream);
     }
 
     @Test
     public void listXmlTest() throws IOException {
+        OutputStream outputStream = getTestPrintStream();
         PrintWriter writer = new PrintWriter(outputStream);
-        listXml("Database-4.1-123.kdbx", new KdbxCredentials("123".getBytes()), writer);
+        listXml("/Database-4.1-123.kdbx", new KdbxCredentials(KdbConsts.PASSWORD_BYTES), writer);
         writer.flush();
     }
 
     @Test
     public void listXmlTest2() throws IOException {
+        OutputStream outputStream = getTestPrintStream();
         PrintWriter writer = new PrintWriter(outputStream);
-        listXml("issue-70/test2.kdbx", new KdbxCredentials("KeePassJava2".getBytes()), writer);
+        listXml("/issue-70/test2.kdbx", new KdbxCredentials("KeePassJava2".getBytes()), writer);
         writer.flush();
     }
     /**
@@ -55,20 +60,22 @@ public class UtilTest {
      */
     @Test
     public void listKdbxHeaderParams () throws IOException {
+        OutputStream outputStream = getTestPrintStream();
         PrintWriter writer = new PrintWriter(outputStream);
-        listKdbxHeaderProperties("test123.kdbx", writer);
-        listKdbxHeaderProperties("V4-AES-AES.kdbx", writer);
-        listKdbxHeaderProperties("V4-AES-Argon2.kdbx", writer);
-        listKdbxHeaderProperties("V4-ChaCha20-AES.kdbx", writer);
-        listKdbxHeaderProperties("V4-ChaCha20-Argon2-Attachment.kdbx", writer);
+        listKdbxHeaderProperties("/test123.kdbx", writer);
+        listKdbxHeaderProperties("/V4-AES-AES.kdbx", writer);
+        listKdbxHeaderProperties("/V4-AES-Argon2.kdbx", writer);
+        listKdbxHeaderProperties("/V4-ChaCha20-AES.kdbx", writer);
+        listKdbxHeaderProperties("/V4-ChaCha20-Argon2-Attachment.kdbx", writer);
         writer.flush();
     }
 
     @Test
     public void listHeaderPropertiesAndXml() throws IOException {
+        OutputStream outputStream = getTestPrintStream();
         PrintWriter writer = new PrintWriter(outputStream);
-        listKdbxHeaderProperties("V4-AES-Argon2-CustomIcon.kdbx", writer);
-        listXml("V4-AES-Argon2-CustomIcon.kdbx", new KdbxCredentials("123".getBytes()), writer);
+        listKdbxHeaderProperties("/V4-AES-Argon2-CustomIcon.kdbx", writer);
+        listXml("/V4-AES-Argon2-CustomIcon.kdbx", new KdbxCredentials(KdbConsts.PASSWORD_BYTES), writer);
         writer.flush();
     }
 }

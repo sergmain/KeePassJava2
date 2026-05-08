@@ -19,6 +19,7 @@ package org.linguafranca.pwdb.kdb;
 
 import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.Database;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.Visitor;
 import org.linguafranca.pwdb.test.DatabaseTestBase;
 import org.linguafranca.pwdb.test.GroupsAndEntriesTest;
@@ -70,7 +71,7 @@ public class KdbDatabaseTest implements GroupsAndEntriesTest, Test123Test {
         Database database;
         try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("test123.kdb")) {
             assertNotNull(inputStream);
-            database = KdbDatabase.load(new KdbCredentials.Password("123".getBytes()), inputStream);
+            database = KdbDatabase.load(new KdbCredentials.Password(KdbConsts.PASSWORD_BYTES), inputStream);
         }
         database.visit(new Visitor.Print(getTestPrintStream()));
     }
@@ -80,7 +81,7 @@ public class KdbDatabaseTest implements GroupsAndEntriesTest, Test123Test {
         KdbCredentials creds;
         try (InputStream key = getClass().getClassLoader().getResourceAsStream("kdb.key")) {
             assertNotNull(key);
-            creds = new KdbCredentials.KeyFile("123".getBytes(), key);
+            creds = new KdbCredentials.KeyFile(KdbConsts.PASSWORD_BYTES, key);
         }
         KdbDatabase db;
         try (InputStream is = getClass().getClassLoader().getResourceAsStream("kdbwithkey.kdb")) {

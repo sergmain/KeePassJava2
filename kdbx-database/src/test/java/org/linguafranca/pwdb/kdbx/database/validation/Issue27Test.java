@@ -21,6 +21,7 @@ import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.Entry;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.format.Helpers;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.format.KdbxHeader;
@@ -35,6 +36,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 import static org.linguafranca.util.TestUtil.getTestPrintStream;
 
@@ -48,9 +50,12 @@ public class Issue27Test {
     public void testIssue27() throws IOException {
         PrintStream printStream = getTestPrintStream();
 
-        InputStream is = this.getClass().getClassLoader().getResourceAsStream("issue-27/bogus-timestamp2.kdbx");
-        KdbxCredentials creds = new KdbxCredentials("passwordless".getBytes());
-        KdbxDatabase db = KdbxDatabase.load(creds, is);
+        KdbxDatabase db;
+        try (InputStream is = Issue27Test.class.getResourceAsStream("/issue-27/bogus-timestamp2.kdbx")) {
+            assertNotNull(is);
+            KdbxCredentials creds = new KdbxCredentials("passwordless".getBytes());
+            db = KdbxDatabase.load(creds, is);
+        }
         List<? extends Entry> entries = db.findEntries("testtitle");
 
         for (Entry entry: entries) {
@@ -66,9 +71,12 @@ public class Issue27Test {
     public void testV4Date() throws IOException {
         PrintStream printStream = getTestPrintStream();
 
-        InputStream is = this.getClass().getClassLoader().getResourceAsStream("V4-AES-AES.kdbx");
-        KdbxCredentials creds = new KdbxCredentials("123".getBytes());
-        KdbxDatabase db = KdbxDatabase.load(creds, is);
+        KdbxDatabase db;
+        try (InputStream is = Issue27Test.class.getResourceAsStream("/V4-AES-AES.kdbx")) {
+            assertNotNull(is);
+            KdbxCredentials creds = new KdbxCredentials(KdbConsts.PASSWORD_BYTES);
+            db = KdbxDatabase.load(creds, is);
+        }
         List<? extends Entry> entries = db.findEntries("Sample Entry #2 - Copy");
 
         for (Entry entry: entries) {
@@ -82,10 +90,13 @@ public class Issue27Test {
         PrintStream printStream = getTestPrintStream();
 
 
-        InputStream is = Issue27Test.class.getClassLoader().getResourceAsStream("issue-27/bogus-timestamp2.kdbx");
-        KdbxCredentials creds = new KdbxCredentials("passwordless".getBytes());
-        InputStream plainText = KdbxSerializer.createUnencryptedInputStream(creds,new KdbxHeader(), is);
-        String string =  IOUtils.toString(plainText, StandardCharsets.UTF_8);
-        printStream.println(string);
+        InputStream plainText;
+        try (InputStream is = Issue27Test.class.getResourceAsStream("/issue-27/bogus-timestamp2.kdbx")) {
+            assertNotNull(is);
+            KdbxCredentials creds = new KdbxCredentials("passwordless".getBytes());
+            plainText = KdbxSerializer.createUnencryptedInputStream(creds, new KdbxHeader(), is);
+            String string =  IOUtils.toString(plainText, StandardCharsets.UTF_8);
+            printStream.println(string);
+        }
     }
 }

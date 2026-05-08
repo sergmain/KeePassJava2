@@ -1,8 +1,10 @@
 package org.linguafranca.pwdb.kdbx.database.validation;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.Entry;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.format.KdbxHeader;
 import org.linguafranca.pwdb.format.KdbxSerializer;
@@ -29,14 +31,14 @@ import static org.linguafranca.pwdb.kdbx.jackson.util.Util.streamToString;
 @Execution(CONCURRENT)
 public class Issue87Test {
 
-    public static final String TEST_RESOURCE1 = "issue-87/customIcon-123.kdbx";
-    public static final KdbxCredentials CREDENTIALS1 = new KdbxCredentials("123".getBytes());
-    public static final String TEST_OUTPUT_ISSUE_87_KDBX = "testOutput/Issue87.kdbx";
+    public static final String TEST_RESOURCE1 = "/issue-87/customIcon-123.kdbx";
+    public static final KdbxCredentials CREDENTIALS1 = new KdbxCredentials(KdbConsts.PASSWORD_BYTES);
+    public static final String TEST_OUTPUT_ISSUE_87_KDBX = "Issue87.kdbx";
 
     @Test
-    public void testCustomIcon() throws IOException {
+    public void testCustomIcon(@TempDir Path tempPath) throws IOException {
         KdbxDatabase database;
-        try (InputStream inputStream = Issue87Test.class.getClassLoader().getResourceAsStream(TEST_RESOURCE1)) {
+        try (InputStream inputStream = Issue87Test.class.getResourceAsStream(TEST_RESOURCE1)) {
             assertNotNull(inputStream);
             database = KdbxDatabase.load(CREDENTIALS1, inputStream);
         }
@@ -50,7 +52,7 @@ public class Issue87Test {
         System.out.println("Custom icon id: " + customIcon);
         KeePassFile.Icon icon = entry.getCustomIcon();
 
-        Path path = Paths.get(TEST_OUTPUT_ISSUE_87_KDBX);
+        Path path = tempPath.resolve(TEST_OUTPUT_ISSUE_87_KDBX);
         try (OutputStream outputStream = Files.newOutputStream(path)) {
             database.save(CREDENTIALS1, outputStream);
         }

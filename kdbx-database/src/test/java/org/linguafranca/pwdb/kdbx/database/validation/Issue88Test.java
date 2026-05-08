@@ -1,7 +1,9 @@
 package org.linguafranca.pwdb.kdbx.database.validation;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.Execution;
+import org.linguafranca.pwdb.KdbConsts;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.format.KdbxHeader;
 import org.linguafranca.pwdb.format.KdbxSerializer;
@@ -24,21 +26,19 @@ import static org.linguafranca.pwdb.kdbx.jackson.util.Util.streamToString;
 @Execution(CONCURRENT)
 public class Issue88Test {
 
-
-    public static final String TEST_RESOURCE1 = "issue-88/newDb-123.kdbx";
-    public static final KdbxCredentials CREDENTIALS1 = new KdbxCredentials("123".getBytes());
-    public static final String TEST_OUTPUT_ISSUE_88_KDBX = "testOutput/Issue88.kdbx";
-
+    public static final String TEST_RESOURCE1 = "/issue-88/newDb-123.kdbx";
+    public static final KdbxCredentials CREDENTIALS1 = new KdbxCredentials(KdbConsts.PASSWORD_BYTES);
+    public static final String TEST_OUTPUT_ISSUE_88_KDBX = "Issue88.kdbx";
 
     @Test
-    public void testDefaultAutoType() throws IOException {
+    public void testDefaultAutoType(@TempDir Path tempPath) throws IOException {
         KdbxDatabase database;
-        try (InputStream inputStream = Issue88Test.class.getClassLoader().getResourceAsStream(TEST_RESOURCE1)) {
+        try (InputStream inputStream = Issue88Test.class.getResourceAsStream(TEST_RESOURCE1)) {
             assertNotNull(inputStream);
             database = KdbxDatabase.load(CREDENTIALS1, inputStream);
         }
 
-        Path path = Paths.get(TEST_OUTPUT_ISSUE_88_KDBX);
+        Path path = tempPath.resolve(TEST_OUTPUT_ISSUE_88_KDBX);
         try (OutputStream outputStream = Files.newOutputStream(path)) {
             database.save(CREDENTIALS1, outputStream);
         }

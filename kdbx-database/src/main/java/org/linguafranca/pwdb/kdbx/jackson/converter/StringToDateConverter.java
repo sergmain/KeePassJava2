@@ -19,6 +19,7 @@ package org.linguafranca.pwdb.kdbx.jackson.converter;
 import java.util.Date;
 import java.util.Objects;
 
+import org.jspecify.annotations.Nullable;
 import org.linguafranca.pwdb.format.Helpers;
 
 import com.fasterxml.jackson.databind.util.StdConverter;
@@ -26,7 +27,7 @@ import com.fasterxml.jackson.databind.util.StdConverter;
 public class StringToDateConverter extends StdConverter<String, Date> {
 
     @Override
-    public Date convert(String value) {
+    public @Nullable Date convert(String value) {
         // TODO: It would really be better if we could inhibit deserialize date elements that are not present
         if (Objects.isNull(value) || value.isEmpty()) {
             return null;
