@@ -17,28 +17,27 @@
 package org.linguafranca.pwdb.kdbx.database;
 
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.test.BinaryPropertiesTest;
+import org.linguafranca.pwdb.test.DatabaseTestBase;
+
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 
 public class KdbxBinariesTest {
 
-    @Nested
-    public class KdbxBinariesV4Test
-            extends
-                KdbxTestBase
-            implements
-                BinaryPropertiesTest {
+    @Execution(CONCURRENT)
+    public static class KdbxBinariesV4Test extends KdbxTestBase implements BinaryPropertiesTest {
         KdbxBinariesV4Test() {
-            database =  loadDatabase("123".getBytes(), "V4-ChaCha20-Argon2-Attachment.kdbx");
+            DatabaseTestBase db = getDbFunc().get();
+            db.loadAndInitDatabase("123".getBytes(), "V4-ChaCha20-Argon2-Attachment.kdbx");
         }
     }
-    @Nested
-    public class KdbxBinariesV3Test
-            extends
-                KdbxTestBase
-            implements
-                BinaryPropertiesTest {
+
+    @Execution(CONCURRENT)
+    public static class KdbxBinariesV3Test extends KdbxTestBase implements BinaryPropertiesTest {
         KdbxBinariesV3Test() {
-            database =  loadDatabase("123".getBytes(), "Attachment.kdbx");
+            DatabaseTestBase db = getDbFunc().get();
+            db.loadAndInitDatabase("123".getBytes(), "Attachment.kdbx");
         }
     }
 }

@@ -20,35 +20,48 @@ import java.io.InputStream;
 import java.io.PrintStream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.Entry;
 import org.linguafranca.pwdb.Visitor;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.kdbx.jackson.KdbxDatabase;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 import static org.linguafranca.util.TestUtil.getTestPrintStream;
 
+@Execution(CONCURRENT)
 public class KdbxDatabaseLoadTest {
     
-    static PrintStream printStream = getTestPrintStream();
-
-
     @Test
     public void loadXml() throws Exception {
-        InputStream inputStream = getClass().getClassLoader().getResourceAsStream("ExampleDatabase.xml");
-        KdbxDatabase database = KdbxDatabase.loadXml(inputStream);
+        PrintStream printStream = getTestPrintStream();
+        KdbxDatabase database;
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("ExampleDatabase.xml")) {
+            assertNotNull(inputStream);
+            database = KdbxDatabase.loadXml(inputStream);
+        }
         database.visit(new Visitor.Print(printStream));
     }
     @Test
     public void loadKdbx() throws Exception {
-        InputStream inputStream = getClass().getClassLoader().getResourceAsStream("test123.kdbx");
-        KdbxDatabase database = KdbxDatabase.load(new KdbxCredentials("123".getBytes()), inputStream);
+        PrintStream printStream = getTestPrintStream();
+        KdbxDatabase database;
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("test123.kdbx")) {
+            assertNotNull(inputStream);
+            database = KdbxDatabase.load(new KdbxCredentials("123".getBytes()), inputStream);
+        }
         database.visit(new Visitor.Print(printStream));
     }
 
     @Test
     public void loadKdbxV4() throws Exception {
-        InputStream inputStream = getClass().getClassLoader().getResourceAsStream("V4-AES-Argon2.kdbx");
-        KdbxDatabase database = KdbxDatabase.load(new KdbxCredentials("123".getBytes()), inputStream);
+        PrintStream printStream = getTestPrintStream();
+        KdbxDatabase database;
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("V4-AES-Argon2.kdbx")) {
+            assertNotNull(inputStream);
+            database = KdbxDatabase.load(new KdbxCredentials("123".getBytes()), inputStream);
+        }
         database.visit(new Visitor.Print(printStream));
         // test what happens to dates in V4
         database.visit(new Visitor.Default(){
@@ -61,15 +74,20 @@ public class KdbxDatabaseLoadTest {
 
     @Test
     public void emptyDb() throws Exception {
+        PrintStream printStream = getTestPrintStream();
         KdbxDatabase database = new KdbxDatabase();
         printStream.println(database.getDescription());
     }
 
     @Test
     public void dbWithDeleted() throws Exception {
-         InputStream inputStream = getClass().getClassLoader().getResourceAsStream("testDeleted.kdbx");
-         KdbxDatabase database = KdbxDatabase.load(new KdbxCredentials("123".getBytes()), inputStream);
-         database.visit(new Visitor.Print(printStream));
+        PrintStream printStream = getTestPrintStream();
+        KdbxDatabase database;
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("testDeleted.kdbx")) {
+            assertNotNull(inputStream);
+            database = KdbxDatabase.load(new KdbxCredentials("123".getBytes()), inputStream);
+        }
+        database.visit(new Visitor.Print(printStream));
      }
 
 }

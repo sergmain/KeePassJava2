@@ -17,8 +17,8 @@
 
 package org.linguafranca.pwdb.basic;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.Entry;
 import org.linguafranca.pwdb.Group;
 
@@ -26,30 +26,28 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 
+@Execution(CONCURRENT)
 class BasicGroupTest {
-
-    private BasicGroup group;
-
-    @BeforeEach
-    void setUp() {
-        group = new BasicGroup(new BasicDatabase());
-    }
 
     @Test
     void testGetName() {
+        BasicGroup group = new BasicGroup(new BasicDatabase());
         group.setName("Test Group");
         assertEquals("Test Group", group.getName());
     }
 
     @Test
     void testSetName() {
+        BasicGroup group = new BasicGroup(new BasicDatabase());
         group.setName("Test Group");
         assertEquals("Test Group", group.getName());
     }
 
     @Test
     void testGetEntries() {
+        BasicGroup group = new BasicGroup(new BasicDatabase());
         Entry entry = new BasicEntry(new BasicDatabase());
         group.addEntry(entry);
         List<Entry> entries = group.getEntries();
@@ -58,6 +56,7 @@ class BasicGroupTest {
 
     @Test
     void testAddEntry() {
+        BasicGroup group = new BasicGroup(new BasicDatabase());
         Entry entry = new BasicEntry(new BasicDatabase());
         group.addEntry(entry);
         assertTrue(group.getEntries().contains(entry));
@@ -65,6 +64,7 @@ class BasicGroupTest {
 
     @Test
     void testRemoveEntry() {
+        BasicGroup group = new BasicGroup(new BasicDatabase());
         Entry entry = new BasicEntry(new BasicDatabase());
         group.addEntry(entry);
         group.removeEntry(entry);
@@ -73,6 +73,7 @@ class BasicGroupTest {
 
     @Test
     void testGetGroups() {
+        BasicGroup group = new BasicGroup(new BasicDatabase());
         Group subGroup = new BasicGroup(new BasicDatabase());
         group.addGroup(subGroup);
         List<Group> groups = group.getGroups();
@@ -81,6 +82,7 @@ class BasicGroupTest {
 
     @Test
     void testAddGroup() {
+        BasicGroup group = new BasicGroup(new BasicDatabase());
         Group subGroup = new BasicGroup(new BasicDatabase());
         group.addGroup(subGroup);
         assertTrue(group.getGroups().contains(subGroup));
@@ -88,6 +90,7 @@ class BasicGroupTest {
 
     @Test
     void testRemoveGroup() {
+        BasicGroup group = new BasicGroup(new BasicDatabase());
         Group subGroup = new BasicGroup(new BasicDatabase());
         group.addGroup(subGroup);
         assertTrue(group.getGroups().contains(subGroup));
@@ -101,22 +104,26 @@ class BasicGroupTest {
 
     @Test
     void testGetParent() {
+        BasicGroup group = new BasicGroup(new BasicDatabase());
         assertNull(group.getParent());
     }
 
     @Test
     void testGetUuid() {
+        BasicGroup group = new BasicGroup(new BasicDatabase());
         UUID uuid = group.getUuid();
         assertNotNull(uuid);
     }
 
     @Test
     void testGetIcon() {
+        BasicGroup group = new BasicGroup(new BasicDatabase());
         assertEquals(0, group.getIcon().getIndex());
     }
 
     @Test
     void testSetIcon() {
+        BasicGroup group = new BasicGroup(new BasicDatabase());
         group.setIcon(new BasicIcon(1));
         assertEquals(1, group.getIcon().getIndex());
     }

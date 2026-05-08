@@ -42,6 +42,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.linguafranca.pwdb.Entry.STANDARD_PROPERTY_NAME.PASSWORD;
@@ -50,27 +51,30 @@ import static org.linguafranca.pwdb.Entry.STANDARD_PROPERTY_NAME.PASSWORD;
  * @author Jo
  */
 public interface GroupsAndEntriesTest {
-    void newDatabase();
-    Database getDatabase();
-    Database createDatabase();
+
+    Supplier<DatabaseTestBase> getDbFunc();
     
     @Test
     default void testEmptyDatabase() {
-        assertEquals("Root", getDatabase().getRootGroup().getName());
-        assertEquals(0, getDatabase().getRootGroup().getEntries().size());
-        assertEquals(0, getDatabase().getRootGroup().getGroups().size());
+        DatabaseTestBase  db = getDbFunc().get();
+
+        assertEquals("Root", db.getDatabase().getRootGroup().getName());
+        assertEquals(0, db.getDatabase().getRootGroup().getEntries().size());
+        assertEquals(0, db.getDatabase().getRootGroup().getGroups().size());
     }
 
     @Test
     default void testAddGroup() {
-        Group g1 = getDatabase().getRootGroup().addGroup(getDatabase().newGroup("group1"));
-        assertEquals(1, getDatabase().getRootGroup().getGroups().size());
+        DatabaseTestBase  db = getDbFunc().get();
+
+        Group g1 = db.getDatabase().getRootGroup().addGroup(db.getDatabase().newGroup("group1"));
+        assertEquals(1, db.getDatabase().getRootGroup().getGroups().size());
         assertEquals("group1", g1.getName());
         assertEquals(0, g1.getGroups().size());
         assertEquals(0, g1.getEntries().size());
-        assertEquals(g1.getParent(), getDatabase().getRootGroup(), "root is not the parent of its child");
+        assertEquals(g1.getParent(), db.getDatabase().getRootGroup(), "root is not the parent of its child");
 
-        Group g2 = getDatabase().newGroup();
+        Group g2 = db.getDatabase().newGroup();
         assertEquals("", g2.getName());
         assertNotNull(g2.getUuid());
         assertEquals(0, g2.getIcon().getIndex());
@@ -78,34 +82,38 @@ public interface GroupsAndEntriesTest {
         assertEquals(0, g2.getEntries().size());
 
         // show that the list of groups is a copy
-        getDatabase().getRootGroup().getGroups().clear();
-        assertEquals(1, getDatabase().getRootGroup().getGroups().size());
+        db.getDatabase().getRootGroup().getGroups().clear();
+        assertEquals(1, db.getDatabase().getRootGroup().getGroups().size());
         assertEquals(0, g1.getEntries().size());
     }
 
     @Test
     default void testDeleteGroupDetail () {
-        Group g1 = getDatabase().getRootGroup().addGroup(getDatabase().newGroup("group1"));
-        List<? extends Group> l1 = getDatabase().getRootGroup().findGroups("group1");
+        DatabaseTestBase  db = getDbFunc().get();
+
+        Group g1 = db.getDatabase().getRootGroup().addGroup(db.getDatabase().newGroup("group1"));
+        List<? extends Group> l1 = db.getDatabase().getRootGroup().findGroups("group1");
         assertEquals(1, l1.size());
         Group g2 = l1.get(0);
         assertEquals(g2, g1);
-        Group g3 = getDatabase().getRootGroup().removeGroup(g2);
+        Group g3 = db.getDatabase().getRootGroup().removeGroup(g2);
         assertEquals(g3, g1);
         assertNull(g1.getParent());
-        assertEquals(0, getDatabase().getRootGroup().getGroups().size());
-        assertEquals(0, getDatabase().getRootGroup().findGroups("group1").size());
+        assertEquals(0, db.getDatabase().getRootGroup().getGroups().size());
+        assertEquals(0, db.getDatabase().getRootGroup().findGroups("group1").size());
     }
 
     @Test
     default void testAddRemoveEntry() {
-        Entry e1 = getDatabase().getRootGroup().addEntry(getDatabase().newEntry());
+        DatabaseTestBase  db = getDbFunc().get();
+
+        Entry e1 = db.getDatabase().getRootGroup().addEntry(db.getDatabase().newEntry());
         e1.setTitle("entry1");
-        List<? extends Entry> l1 = getDatabase().findEntries("entry1");
+        List<? extends Entry> l1 = db.getDatabase().findEntries("entry1");
         assertEquals(1, l1.size());
 
-        Entry e12 = getDatabase().getRootGroup().addEntry(getDatabase().newEntry("entry12"));
-        List<? extends Entry> l2 = getDatabase().findEntries("entry1");
+        Entry e12 = db.getDatabase().getRootGroup().addEntry(db.getDatabase().newEntry("entry12"));
+        List<? extends Entry> l2 = db.getDatabase().findEntries("entry1");
         assertEquals(2, l2.size());
 
         // show that the entries are different
@@ -113,19 +121,21 @@ public interface GroupsAndEntriesTest {
 
         // show that the list is a copy
         l2.clear();
-        assertEquals(2, getDatabase().findEntries("entry1").size());
+        assertEquals(2, db.getDatabase().findEntries("entry1").size());
 
         // show that we get an equivalent entry when we remove to when we inserted
-        Entry e12b = getDatabase().getRootGroup().removeEntry(e12);
+        Entry e12b = db.getDatabase().getRootGroup().removeEntry(e12);
         assertEquals(e12b, e12);
         // has been unhooked from parent
         assertNull(e12.getParent());
-        assertEquals(1, getDatabase().findEntries("entry1").size());
+        assertEquals(1, db.getDatabase().findEntries("entry1").size());
     }
 
     @Test
     default void testSetFields () {
-        Entry e1 = getDatabase().newEntry("Entry 1");
+        DatabaseTestBase  db = getDbFunc().get();
+
+        Entry e1 = db.getDatabase().newEntry("Entry 1");
         e1.setNotes("this looks a little like Entry 2");
         assertEquals("this looks a little like Entry 2", e1.getNotes());
         e1.setUsername("jake@window.com");
@@ -140,7 +150,7 @@ public interface GroupsAndEntriesTest {
         assertTrue(e1.matchTitle("1"));
         assertFalse(e1.matchTitle("doggy"));
 
-        Icon ic1 = getDatabase().newIcon(27);
+        Icon ic1 = db.getDatabase().newIcon(27);
         e1.setIcon(ic1);
         assertEquals(e1.getIcon(), ic1);
 
@@ -166,7 +176,7 @@ public interface GroupsAndEntriesTest {
             assertEquals(0, properties.size());
         } catch (UnsupportedOperationException e) {
             // databases don't have to support arbitrary properties
-            assertFalse(getDatabase().supportsNonStandardPropertyNames());
+            assertFalse(db.getDatabase().supportsNonStandardPropertyNames());
             assertArrayEquals(e1.getPropertyNames().toArray(), Entry.STANDARD_PROPERTY_NAMES.toArray());
         }
 
@@ -179,8 +189,10 @@ public interface GroupsAndEntriesTest {
 
     @Test
     default void testTimes() {
+        DatabaseTestBase  db = getDbFunc().get();
+
         long beforeSecond = Instant.now().toEpochMilli()/1000;
-        Entry entry = getDatabase().newEntry();
+        Entry entry = db.getDatabase().newEntry();
         long afterSecond = Instant.now().toEpochMilli()/1000;
         long createdSecond = entry.getCreationTime().getTime()/1000;
 
@@ -200,13 +212,15 @@ public interface GroupsAndEntriesTest {
 
     @Test
     default void checkAddChangeRemoveProperty() {
+        DatabaseTestBase  db = getDbFunc().get();
+
         // only applies to databases that support arbitrary properties
-        Entry entry = getDatabase().newEntry();
+        Entry entry = db.getDatabase().newEntry();
         assertEquals(Entry.STANDARD_PROPERTY_NAMES.size(), entry.getPropertyNames().size());
         try {
             entry.setProperty("test", "test1");
         } catch (UnsupportedOperationException e) {
-            if (!getDatabase().supportsNonStandardPropertyNames()) {
+            if (!db.getDatabase().supportsNonStandardPropertyNames()) {
                 return;
             }
             fail("Database must report that it doesn't support non standard properties");
@@ -229,7 +243,9 @@ public interface GroupsAndEntriesTest {
 
     @Test
     default void testNewEntryInit() {
-        Entry e2 = getDatabase().newEntry();
+        DatabaseTestBase  db = getDbFunc().get();
+
+        Entry e2 = db.getDatabase().newEntry();
         assertNull(e2.getParent());
         assertEquals("", e2.getProperty(PASSWORD));
         assertNotNull(e2.getUuid());
@@ -245,16 +261,18 @@ public interface GroupsAndEntriesTest {
 
     @Test
     default void testCopy() throws IOException {
-        Entry entry1 = getDatabase().newEntry();
+        DatabaseTestBase  db = getDbFunc().get();
+
+        Entry entry1 = db.getDatabase().newEntry();
         entry1.setTitle("Entry");
         entry1.setUsername("Username");
         entry1.setProperty(PASSWORD, "Password");
         entry1.setUrl("https://dont.follow.me");
         entry1.setNotes("Notes");
-        entry1.setIcon(getDatabase().newIcon(2));
+        entry1.setIcon(db.getDatabase().newIcon(2));
 
         // create a new Database
-        Database database2 = createDatabase();
+        Database database2 = db.createDatabase();
         // create a new Entry in new Database
         Entry entry2 = database2.newEntry(entry1);
 
@@ -266,9 +284,9 @@ public interface GroupsAndEntriesTest {
         assertEquals(entry1.getIcon(), entry2.getIcon());
         assertNotEquals(entry1.getUuid(), entry2.getUuid());
 
-        Group group1 = getDatabase().newGroup();
+        Group group1 = db.getDatabase().newGroup();
         group1.setName("Group");
-        group1.setIcon(getDatabase().newIcon(3));
+        group1.setIcon(db.getDatabase().newIcon(3));
 
         Group group2 = database2.newGroup(group1);
         assertEquals(group1.getName(), group2.getName());

@@ -18,6 +18,7 @@
 package org.linguafranca.pwdb.kdbx.database.validation;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.Entry;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.kdbx.jackson.KdbxDatabase;
@@ -27,16 +28,19 @@ import java.io.InputStream;
 import java.io.PrintStream;
 import java.util.List;
 
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 import static org.linguafranca.util.TestUtil.getTestPrintStream;
 
 /**
  * Bug report on GitHub, the Keyfile is Version 2 (Hex)
  */
+@Execution(CONCURRENT)
 public class Issue38Test {
 
-    static PrintStream printStream = getTestPrintStream();
     @Test
     public void testV2Keyfile() throws IOException {
+        PrintStream printStream = getTestPrintStream();
+
         InputStream databaseStream = Issue38Test.class.getClassLoader().getResourceAsStream("issue-38/Database.kdbx");
         InputStream keyStream = Issue38Test.class.getClassLoader().getResourceAsStream("issue-38/Database.keyx");
         assert keyStream != null;

@@ -26,106 +26,122 @@ import org.linguafranca.pwdb.Group;
 import org.linguafranca.pwdb.Icon;
 
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public interface TrivialDatabaseTest {
 
-    void newDatabase();
-    Database getDatabase();
-
-    @BeforeEach
-    default void setUp() {
-        newDatabase();
-    }
+    Supplier<DatabaseTestBase> getDbFunc();
 
     @Test
     default void testGetRootGroup() {
-        Group root = getDatabase().getRootGroup();
+        DatabaseTestBase  db = getDbFunc().get();
+        
+        Group root = db.getDatabase().getRootGroup();
         assertNotNull(root);
         assertEquals("Root", root.getName());
     }
 
     @Test
     default void testNewGroup() {
-        Group group = getDatabase().newGroup();
+        DatabaseTestBase  db = getDbFunc().get();
+
+        Group group = db.getDatabase().newGroup();
         assertNotNull(group);
     }
 
     @Test
     default void testNewEntry() {
-        Entry entry = getDatabase().newEntry();
+        DatabaseTestBase  db = getDbFunc().get();
+
+        Entry entry = db.getDatabase().newEntry();
         assertNotNull(entry);
     }
 
     @Test
     default void testNewIcon() {
-        Icon icon = getDatabase().newIcon();
+        DatabaseTestBase  db = getDbFunc().get();
+
+        Icon icon = db.getDatabase().newIcon();
         assertNotNull(icon);
     }
 
     @Test
     default void testNewIconWithInteger() {
-        Icon icon = getDatabase().newIcon(1);
+        DatabaseTestBase  db = getDbFunc().get();
+
+        Icon icon = db.getDatabase().newIcon(1);
         assertNotNull(icon);
         assertEquals(1, icon.getIndex());
     }
 
     @Test
     default void testRecycleBin() {
-        if (getDatabase().supportsRecycleBin()) {
-            assertTrue(getDatabase().isRecycleBinEnabled());
-            Group recycleBin = getDatabase().getRecycleBin();
+        DatabaseTestBase  db = getDbFunc().get();
+
+        if (db.getDatabase().supportsRecycleBin()) {
+            assertTrue(db.getDatabase().isRecycleBinEnabled());
+            Group recycleBin = db.getDatabase().getRecycleBin();
             assertNotNull(recycleBin);
         } else {
-            assertFalse(getDatabase().isRecycleBinEnabled());
-            assertThrows(UnsupportedOperationException.class, () -> getDatabase().enableRecycleBin(true));
-            assertNull(getDatabase().getRecycleBin());
+            assertFalse(db.getDatabase().isRecycleBinEnabled());
+            assertThrows(UnsupportedOperationException.class, () -> db.getDatabase().enableRecycleBin(true));
+            assertNull(db.getDatabase().getRecycleBin());
         }
     }
 
     @Test
     default void testGetSetName() {
-        assertEquals("New Database", getDatabase().getName());
-        getDatabase().setName("Test Database");
-        assertEquals("Test Database", getDatabase().getName());
+        DatabaseTestBase  db = getDbFunc().get();
+
+        assertEquals("New Database", db.getDatabase().getName());
+        db.getDatabase().setName("Test Database");
+        assertEquals("Test Database", db.getDatabase().getName());
     }
 
     @Test
     default void testGetSetDescription() {
-        assertNotNull(getDatabase().getDescription());
-        getDatabase().setDescription("Test Description");
-        assertEquals("Test Description", getDatabase().getDescription());
+        DatabaseTestBase  db = getDbFunc().get();
+
+        assertNotNull(db.getDatabase().getDescription());
+        db.getDatabase().setDescription("Test Description");
+        assertEquals("Test Description", db.getDatabase().getDescription());
     }
 
     @Test
     default void testDeleteEntry() {
-        Entry entry = getDatabase().newEntry();
-        getDatabase().getRootGroup().addEntry(entry);
+        DatabaseTestBase  db = getDbFunc().get();
+
+        Entry entry = db.getDatabase().newEntry();
+        db.getDatabase().getRootGroup().addEntry(entry);
         UUID uuid = entry.getUuid();
-        assertTrue(getDatabase().deleteEntry(uuid));
-        assertNull(getDatabase().findEntry(uuid));
+        assertTrue(db.getDatabase().deleteEntry(uuid));
+        assertNull(db.getDatabase().findEntry(uuid));
     }
 
     @Test
     default void testDeleteGroup() {
-        Group group = getDatabase().newGroup();
-        getDatabase().getRootGroup().addGroup(group);
+        DatabaseTestBase  db = getDbFunc().get();
+
+        Group group = db.getDatabase().newGroup();
+        db.getDatabase().getRootGroup().addGroup(group);
         UUID uuid = group.getUuid();
-        assertTrue(getDatabase().deleteGroup(uuid));
-        assertNull(getDatabase().findGroup(uuid));
+        assertTrue(db.getDatabase().deleteGroup(uuid));
+        assertNull(db.getDatabase().findGroup(uuid));
     }
 
     @Test
     default void testSupportsNonStandardPropertyNames() {
+        DatabaseTestBase  db = getDbFunc().get();
+
         // check standard names are there
-        Entry entry = getDatabase().newEntry();
+        Entry entry = db.getDatabase().newEntry();
         for (String name : Entry.STANDARD_PROPERTY_NAMES) {
             assertNotNull(entry.getProperty(name));
         }
         // add a random property
-        if (getDatabase().supportsNonStandardPropertyNames()) {
+        if (db.getDatabase().supportsNonStandardPropertyNames()) {
             entry.setProperty("random", "you never know");
             assertEquals("you never know", entry.getProperty("random"));
         } else {
@@ -135,12 +151,14 @@ public interface TrivialDatabaseTest {
 
     @Test
     default void testSupportsBinaryProperties() {
-        if (getDatabase().supportsBinaryProperties()) {
-            Entry entry = getDatabase().newEntry();
+        DatabaseTestBase  db = getDbFunc().get();
+
+        if (db.getDatabase().supportsBinaryProperties()) {
+            Entry entry = db.getDatabase().newEntry();
             entry.setBinaryProperty("binary", new byte[]{1, 2, 3});
             assertArrayEquals(new byte[]{1, 2, 3}, entry.getBinaryProperty("binary"));
         } else {
-            Entry entry = getDatabase().newEntry();
+            Entry entry = db.getDatabase().newEntry();
             assertThrows(UnsupportedOperationException.class, () -> entry.setBinaryProperty("binary", new byte[]{1, 2, 3}));
         }
     }

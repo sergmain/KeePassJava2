@@ -1,6 +1,7 @@
 package org.linguafranca.pwdb.kdbx.database.validation;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.format.KdbxHeader;
 import org.linguafranca.pwdb.format.KdbxSerializer;
@@ -13,11 +14,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 import static org.linguafranca.pwdb.kdbx.jackson.util.Util.streamToString;
 
 /**
  * Review Issue-88 <a href="https://github.com/jorabin/KeePassJava2/issues/88">...</a>
  */
+@Execution(CONCURRENT)
 public class Issue88Test {
 
 
@@ -30,6 +34,7 @@ public class Issue88Test {
     public void testDefaultAutoType() throws IOException {
         KdbxDatabase database;
         try (InputStream inputStream = Issue88Test.class.getClassLoader().getResourceAsStream(TEST_RESOURCE1)) {
+            assertNotNull(inputStream);
             database = KdbxDatabase.load(CREDENTIALS1, inputStream);
         }
 

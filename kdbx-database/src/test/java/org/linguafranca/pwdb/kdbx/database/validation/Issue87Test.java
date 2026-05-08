@@ -1,6 +1,7 @@
 package org.linguafranca.pwdb.kdbx.database.validation;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.Entry;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.format.KdbxHeader;
@@ -19,23 +20,24 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 import static org.linguafranca.pwdb.kdbx.jackson.util.Util.streamToString;
 
 /**
  * Review Issue-87 <a href="https://github.com/jorabin/KeePassJava2/issues/87">...</a>
  */
+@Execution(CONCURRENT)
 public class Issue87Test {
-
 
     public static final String TEST_RESOURCE1 = "issue-87/customIcon-123.kdbx";
     public static final KdbxCredentials CREDENTIALS1 = new KdbxCredentials("123".getBytes());
     public static final String TEST_OUTPUT_ISSUE_87_KDBX = "testOutput/Issue87.kdbx";
 
-
     @Test
     public void testCustomIcon() throws IOException {
         KdbxDatabase database;
         try (InputStream inputStream = Issue87Test.class.getClassLoader().getResourceAsStream(TEST_RESOURCE1)) {
+            assertNotNull(inputStream);
             database = KdbxDatabase.load(CREDENTIALS1, inputStream);
         }
 

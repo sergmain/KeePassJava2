@@ -17,6 +17,7 @@
 
 package org.linguafranca.pwdb.kdb;
 
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.Database;
 import org.linguafranca.pwdb.Visitor;
 import org.linguafranca.pwdb.test.DatabaseTestBase;
@@ -26,24 +27,22 @@ import org.linguafranca.pwdb.test.Test123Test;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.function.Supplier;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 import static org.linguafranca.util.TestUtil.getTestPrintStream;
 
 /**
  * @author Jo
  */
-public class KdbDatabaseTest
-        extends
-            DatabaseTestBase
-        implements
-            GroupsAndEntriesTest,
-            Test123Test {
+@Execution(CONCURRENT)
+public class KdbDatabaseTest implements GroupsAndEntriesTest, Test123Test {
 
-    KdbDatabaseTest() {
-        super(KdbDatabase::new, KdbDatabase::loadNx, Database::saveNx, KdbCredentials.Password::new);
-        newDatabase();
+    public static final Supplier<DatabaseTestBase> kdbxFunc = ()-> new DatabaseTestBase(KdbDatabase::new, KdbDatabase::loadNx, Database::saveNx, KdbCredentials.Password::new);
+
+    public Supplier<DatabaseTestBase> getDbFunc() {
+        return kdbxFunc;
     }
 
     @Override
@@ -58,25 +57,36 @@ public class KdbDatabaseTest
 
     @Test
     public void supportedFunctionalityTest(){
-        assertFalse(getDatabase().supportsBinaryProperties());
-        assertFalse(getDatabase().supportsNonStandardPropertyNames());
-        assertFalse(getDatabase().supportsRecycleBin());
-        assertFalse(getDatabase().supportsPropertyValueStrategy());
+        DatabaseTestBase testBase = getDbFunc().get();
+
+        assertFalse(testBase.getDatabase().supportsBinaryProperties());
+        assertFalse(testBase.getDatabase().supportsNonStandardPropertyNames());
+        assertFalse(testBase.getDatabase().supportsRecycleBin());
+        assertFalse(testBase.getDatabase().supportsPropertyValueStrategy());
     }
 
     @Test
     public void testCreateKdbDatabase() throws Exception {
-        InputStream inputStream = getClass().getClassLoader().getResourceAsStream("test123.kdb");
-        Database database = KdbDatabase.load(new KdbCredentials.Password("123".getBytes()), inputStream);
+        Database database;
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("test123.kdb")) {
+            assertNotNull(inputStream);
+            database = KdbDatabase.load(new KdbCredentials.Password("123".getBytes()), inputStream);
+        }
         database.visit(new Visitor.Print(getTestPrintStream()));
     }
 
     @Test
     public void openKdbWithKeyFile() throws IOException {
-        InputStream key = getClass().getClassLoader().getResourceAsStream("kdb.key");
-        KdbCredentials creds = new KdbCredentials.KeyFile("123".getBytes(), key);
-        InputStream is = getClass().getClassLoader().getResourceAsStream("kdbwithkey.kdb");
-        KdbDatabase db = KdbDatabase.load(creds, is);
+        KdbCredentials creds;
+        try (InputStream key = getClass().getClassLoader().getResourceAsStream("kdb.key")) {
+            assertNotNull(key);
+            creds = new KdbCredentials.KeyFile("123".getBytes(), key);
+        }
+        KdbDatabase db;
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream("kdbwithkey.kdb")) {
+            assertNotNull(is);
+            db = KdbDatabase.load(creds, is);
+        }
         assertEquals(1, db.getRootGroup().getGroupsCount());
         assertEquals("General", db.getRootGroup().getGroups().get(0).getName());
     }

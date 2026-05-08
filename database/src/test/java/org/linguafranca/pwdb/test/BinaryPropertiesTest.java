@@ -19,27 +19,21 @@ package org.linguafranca.pwdb.test;
 
 import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
-import org.linguafranca.pwdb.Credentials;
 import org.linguafranca.pwdb.Database;
 import org.linguafranca.pwdb.Entry;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 
 public interface BinaryPropertiesTest {
 
-    void newDatabase();
-    Database getDatabase();
-    Database createDatabase();
-    void saveDatabase(Database database, Credentials credentials, OutputStream outputStream) throws IOException;
-    Database loadDatabase(Credentials credentials, InputStream inputStream) throws IOException;
-    Credentials getCredentials(byte[] credentials);
+    Supplier<DatabaseTestBase> getDbFunc();
 
     /**
      * Verify that the database correctly reports that its supports binary attachments - override for
@@ -47,7 +41,10 @@ public interface BinaryPropertiesTest {
      */
     @Test
     default void checkSupported() {
-        assertTrue(getDatabase().supportsBinaryProperties());
+        DatabaseTestBase db = getDbFunc().get();
+
+        Database database = db.getDatabase();
+        assertTrue(database.supportsBinaryProperties());
     }
 
     /**
@@ -55,7 +52,9 @@ public interface BinaryPropertiesTest {
      */
     @Test
     default void getBinaryProperty() throws Exception {
-        Entry entry = getDatabase().findEntries("Test attachment").get(0);
+        DatabaseTestBase db = getDbFunc().get();
+
+        Entry entry = db.getDatabase().findEntries("Test attachment").get(0);
         byte[] letterJ = entry.getBinaryProperty("letter J.jpeg");
         InputStream testFile = getClass().getClassLoader().getResourceAsStream("letter J.jpeg");
         assert testFile != null;
@@ -68,7 +67,9 @@ public interface BinaryPropertiesTest {
      */
     @Test
     default void getAnotherBinaryProperty() throws Exception {
-        Entry entry = getDatabase().findEntries("Test 2 attachment").get(0);
+        DatabaseTestBase db = getDbFunc().get();
+
+        Entry entry = db.getDatabase().findEntries("Test 2 attachment").get(0);
         byte[] letterL = entry.getBinaryProperty("letter L.jpeg");
         InputStream testFile = getClass().getClassLoader().getResourceAsStream("letter L.jpeg");
         assert testFile != null;
@@ -81,15 +82,17 @@ public interface BinaryPropertiesTest {
      */
     @Test
     default void setBinaryProperty() throws Exception {
+        DatabaseTestBase db = getDbFunc().get();
+
         InputStream testFile = getClass().getClassLoader().getResourceAsStream("letter L.jpeg");
         assert testFile != null;
         byte[] original = IOUtils.toByteArray(testFile);
-        Entry entry = getDatabase().findEntries("Test attachment").get(0);
+        Entry entry = db.getDatabase().findEntries("Test attachment").get(0);
         entry.setBinaryProperty("letter L.jpeg", original);
         byte[] letterL = entry.getBinaryProperty("letter L.jpeg");
         assertArrayEquals(original, letterL);
         assertArrayEquals(new String[]{"letter J.jpeg", "letter L.jpeg"}, entry.getBinaryPropertyNames().toArray());
-        assertTrue(getDatabase().isDirty());
+        assertTrue(db.getDatabase().isDirty());
     }
 
     /**
@@ -97,10 +100,12 @@ public interface BinaryPropertiesTest {
      */
     @Test
     default void getBinaryPropertyNames() {
-        Entry entry = getDatabase().findEntries("Test attachment").get(0);
+        DatabaseTestBase db = getDbFunc().get();
+
+        Entry entry = db.getDatabase().findEntries("Test attachment").get(0);
         assertArrayEquals(new String[]{"letter J.jpeg"}, entry.getBinaryPropertyNames().toArray());
 
-        entry = getDatabase().findEntries("Test 2 attachment").get(0);
+        entry = db.getDatabase().findEntries("Test 2 attachment").get(0);
         assertArrayEquals(new String[]{"letter J.jpeg", "letter L.jpeg"}, entry.getBinaryPropertyNames().toArray());
     }
 
@@ -109,9 +114,11 @@ public interface BinaryPropertiesTest {
      */
     @Test
     default void checkAddChangeRemoveBinaryProperty() {
+        DatabaseTestBase db = getDbFunc().get();
+
         byte[] test = new byte[]{0, 1, 2, 3};
         byte[] test2 = new byte[]{3, 2, 1, 0};
-        Entry entry = getDatabase().findEntries("Test attachment").get(0);
+        Entry entry = db.getDatabase().findEntries("Test attachment").get(0);
         assertEquals(1, entry.getBinaryPropertyNames().size());
         entry.setBinaryProperty("test", test);
         assertArrayEquals(test, entry.getBinaryProperty("test"));
@@ -132,18 +139,20 @@ public interface BinaryPropertiesTest {
      */
     @Test
     default void saveAndReloadCheck() throws IOException {
-        Path file = Files.createTempFile("test8", "tmp");
-        saveDatabase(getDatabase(), getCredentials("123".getBytes()), Files.newOutputStream(file));
+        DatabaseTestBase testBase = getDbFunc().get();
 
-        Database db = loadDatabase(getCredentials("123".getBytes()), Files.newInputStream(file));
+        Path file = Files.createTempFile("test8", "tmp");
+        testBase.saveDatabase(testBase.getDatabase(), testBase.getCredentials("123".getBytes()), Files.newOutputStream(file));
+
+        Database db = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), Files.newInputStream(file));
         Entry newEntry = db.findEntries("Test attachment").get(0);
         assertArrayEquals(new String[]{"letter J.jpeg"}, newEntry.getBinaryPropertyNames().toArray());
-        Entry oldEntry = getDatabase().findEntries("Test attachment").get(0);
+        Entry oldEntry = testBase.getDatabase().findEntries("Test attachment").get(0);
         assertArrayEquals(oldEntry.getBinaryProperty("letter J.jpeg"), newEntry.getBinaryProperty("letter J.jpeg"));
 
         newEntry = db.findEntries("Test 2 attachment").get(0);
         assertArrayEquals(new String[]{"letter J.jpeg", "letter L.jpeg"}, newEntry.getBinaryPropertyNames().toArray());
-        oldEntry = getDatabase().findEntries("Test 2 attachment").get(0);
+        oldEntry = testBase.getDatabase().findEntries("Test 2 attachment").get(0);
         assertArrayEquals(oldEntry.getBinaryProperty("letter J.jpeg"), newEntry.getBinaryProperty("letter J.jpeg"));
         assertArrayEquals(oldEntry.getBinaryProperty("letter L.jpeg"), newEntry.getBinaryProperty("letter L.jpeg"));
 
@@ -154,17 +163,19 @@ public interface BinaryPropertiesTest {
      */
     @Test
     default void createAndSaveCheck() throws IOException {
+        DatabaseTestBase testBase = getDbFunc().get();
+
         Path file = Files.createTempFile("keepass", "tmp");
-        Database database1 = createDatabase();
+        Database database1 = testBase.createDatabase();
         Entry entry = database1.newEntry("Test attachment");
         database1.getRootGroup().addEntry(entry);
         InputStream testFile = getClass().getClassLoader().getResourceAsStream("letter J.jpeg");
         assert testFile != null;
         byte[] letterJ = IOUtils.toByteArray(testFile);
         entry.setBinaryProperty("letter J.jpeg", letterJ);
-        saveDatabase(database1, getCredentials("123".getBytes()), Files.newOutputStream(file));
+        testBase.saveDatabase(database1, testBase.getCredentials("123".getBytes()), Files.newOutputStream(file));
 
-        Database db = loadDatabase(getCredentials("123".getBytes()), Files.newInputStream(file));
+        Database db = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), Files.newInputStream(file));
         Entry entry1 = db.findEntries("Test attachment").get(0);
         // just one property
         assertArrayEquals(new String[]{"letter J.jpeg"}, entry1.getBinaryPropertyNames().toArray());

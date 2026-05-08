@@ -17,11 +17,15 @@
 
 package org.linguafranca.pwdb.basic;
 
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.test.*;
 
+import java.util.function.Supplier;
+
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
+
+@Execution(CONCURRENT)
 public class BasicDatabaseTest
-        extends
-            DatabaseTestBase
         implements
             TrivialDatabaseTest,
             GroupsAndEntriesTest,
@@ -29,12 +33,15 @@ public class BasicDatabaseTest
             ProtectedPropertyTest,
             ProtectedPropertyTest2 {
 
-    BasicDatabaseTest() {
-        super(BasicDatabase::new,
-                (credentials, inputStream) ->
+    private static final Supplier<DatabaseTestBase> dbFunc = ()-> new DatabaseTestBase(BasicDatabase::new,
+                (_, inputStream) ->
                         new BasicDatabaseSerializer.Xml().loadNx(inputStream),
-                (database, credentials, outputStream) ->
+                (database, _, outputStream) ->
                         new BasicDatabaseSerializer.Xml().saveNx((BasicDatabase) database, outputStream),
-                (credentials) -> null);
+                (_) -> null);
+
+    @Override
+    public Supplier<DatabaseTestBase> getDbFunc() {
+        return dbFunc;
     }
 }

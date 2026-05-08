@@ -19,6 +19,7 @@ package org.linguafranca.pwdb.kdbx.database.validation;
 
 import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.Entry;
 import org.linguafranca.pwdb.format.Helpers;
 import org.linguafranca.pwdb.format.KdbxCredentials;
@@ -34,15 +35,19 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 import static org.linguafranca.util.TestUtil.getTestPrintStream;
 
+@Execution(CONCURRENT)
 public class Issue27Test {
-    static PrintStream printStream = getTestPrintStream();
+
     /**
      * Check load of problem file
      */
     @Test
     public void testIssue27() throws IOException {
+        PrintStream printStream = getTestPrintStream();
+
         InputStream is = this.getClass().getClassLoader().getResourceAsStream("issue-27/bogus-timestamp2.kdbx");
         KdbxCredentials creds = new KdbxCredentials("passwordless".getBytes());
         KdbxDatabase db = KdbxDatabase.load(creds, is);
@@ -59,6 +64,8 @@ public class Issue27Test {
      */
     @Test
     public void testV4Date() throws IOException {
+        PrintStream printStream = getTestPrintStream();
+
         InputStream is = this.getClass().getClassLoader().getResourceAsStream("V4-AES-AES.kdbx");
         KdbxCredentials creds = new KdbxCredentials("123".getBytes());
         KdbxDatabase db = KdbxDatabase.load(creds, is);
@@ -72,6 +79,8 @@ public class Issue27Test {
 
     @Test
     public void testIssue27XML() throws IOException {
+        PrintStream printStream = getTestPrintStream();
+
 
         InputStream is = Issue27Test.class.getClassLoader().getResourceAsStream("issue-27/bogus-timestamp2.kdbx");
         KdbxCredentials creds = new KdbxCredentials("passwordless".getBytes());

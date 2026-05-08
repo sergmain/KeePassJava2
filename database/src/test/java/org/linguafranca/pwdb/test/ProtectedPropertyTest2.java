@@ -17,9 +17,7 @@
 
 package org.linguafranca.pwdb.test;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.linguafranca.pwdb.Credentials;
 import org.linguafranca.pwdb.Database;
 import org.linguafranca.pwdb.Entry;
 import org.linguafranca.pwdb.PropertyValue;
@@ -27,122 +25,140 @@ import org.linguafranca.pwdb.PropertyValue;
 import java.io.*;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public interface ProtectedPropertyTest2 {
-    
-        void newDatabase();
-        Database getDatabase();
-        void saveDatabase(Database database, Credentials credentials, OutputStream outputStream) throws IOException;
-        Database loadDatabase(Credentials credentials, InputStream inputStream) throws IOException;
-        Credentials getCredentials(byte[] credentials);
 
-        @BeforeEach
-        default void ppt2SetUp() throws Exception {
-            newDatabase();
+    Supplier<DatabaseTestBase> getDbFunc();
+
+    /*
+    void newDatabase();
+
+    Database testBase.getDatabase();
+
+    void saveDatabase(Database database, Credentials credentials, OutputStream outputStream) throws IOException;
+
+    Database loadDatabase(Credentials credentials, InputStream inputStream) throws IOException;
+
+    Credentials getCredentials(byte[] credentials);
+
+    @BeforeEach
+    default void ppt2SetUp() throws Exception {
+        newDatabase();
+    }
+
+*/
+    /**
+     * Catches expected thrown exception
+     *
+     * @param f a Consumer i.e. a function that does have output
+     * @param c the exception that is expected to be thrown when the function is executed
+     */
+    private static void catchException(Consumer<Boolean> f, @SuppressWarnings("SameParameterValue") Class<? extends Exception> c) {
+        try {
+            f.accept(null);
         }
-        
-        /**
-         * Catches expected thrown exception
-         *
-         * @param f a Consumer i.e. a function that does have output
-         * @param c the exception that is expected to be thrown when the function is executed
-         */
-        private void catchException(Consumer<Boolean> f, @SuppressWarnings("SameParameterValue") Class<? extends Exception> c) {
-            try {
-                f.accept(null);
-            } catch (Exception e) {
-                if (c.equals(e.getClass())) {
-                    return;
-                }
-            }
-            fail(c.getName() + " expected");
-        }
-
-        /**
-         * Check that unsupported operations throw exceptions
-         */
-        @Test
-        default void noPropertyValueSupport() {
-            if (getDatabase().supportsPropertyValueStrategy()) return;
-
-            assertFalse(getDatabase().supportsPropertyValueStrategy());
-            // test a sample of the methods that are supposed to thrown if used here
-            catchException((z) -> getDatabase().setPropertyValueStrategy(null), UnsupportedOperationException.class);
-            catchException((z) -> getDatabase().getPropertyValueStrategy(), UnsupportedOperationException.class);
-            catchException((z) -> getDatabase().setShouldProtect(null, true), UnsupportedOperationException.class);
-            catchException((z) -> getDatabase().listShouldProtect(), UnsupportedOperationException.class);
-
-            Entry entry = getDatabase().newEntry();
-            catchException((z) -> entry.getPropertyValue(null), UnsupportedOperationException.class);
-            catchException((z) -> entry.setPropertyValue(null, (PropertyValue) null), UnsupportedOperationException.class);
-
-        }
-
-        @Test
-        default void checkDefaults(){
-            // these are the defaults established by createDatabase()
-            assertTrue(getDatabase().shouldProtect(Entry.STANDARD_PROPERTY_NAME_PASSWORD));
-            assertFalse(getDatabase().shouldProtect(Entry.STANDARD_PROPERTY_NAME_USER_NAME));
-            assertFalse(getDatabase().shouldProtect(Entry.STANDARD_PROPERTY_NAME_NOTES));
-            assertFalse(getDatabase().shouldProtect(Entry.STANDARD_PROPERTY_NAME_URL));
-            assertFalse(getDatabase().shouldProtect(Entry.STANDARD_PROPERTY_NAME_TITLE));
-        }
-
-        @Test
-        default void expectedStorageType() throws IOException {
-            if (!getDatabase().supportsPropertyValueStrategy()) {
+        catch (Exception e) {
+            if (c.equals(e.getClass())) {
                 return;
             }
+        }
+        fail(c.getName() + " expected");
+    }
 
-            // Password is protected
-            PropertyValue.Strategy pvs = getDatabase().getPropertyValueStrategy();
-            PropertyValue pv = pvs.getFactoryFor("Password").of("123");
-            assertEquals(pv.getClass(), pvs.newProtected().of("a").getClass());
-            assertTrue(pv.isProtected());
+    /**
+     * Check that unsupported operations throw exceptions
+     */
+    @Test
+    default void noPropertyValueSupport() {
+        DatabaseTestBase testBase = getDbFunc().get();
 
-            // Notes isn't protected
-            pv = pvs.getFactoryFor("Notes").of("123");
-            assertEquals(pv.getClass(), pvs.newUnprotected().of("b").getClass());
-            assertFalse(pv.isProtected());
-
-            // "random" is not protected
-            pv = pvs.getFactoryFor("random").of("123");
-            assertEquals(pv.getClass(), pvs.newUnprotected().of("b").getClass());
-            assertFalse(pv.isProtected());
-
-            // create a strategy that makes "random" protected
-            PropertyValue.Strategy newPvs = new PropertyValue.Strategy.MutableProtectionStrategy();
-            getDatabase().setPropertyValueStrategy(newPvs);
-            getDatabase().setShouldProtect("random", true);
-
-            // get a value for random and check it is protected
-            pv = newPvs.getFactoryFor("random").of("123");
-            assertEquals(pv.getClass(), pvs.newProtected().of("b").getClass());
-            assertTrue(pv.isProtected());
-
-            // create an entry with random property as protected value
-            Entry entry = getDatabase().newEntry("Test Random");
-            entry.setPropertyValue("random", pv);
-            getDatabase().getRootGroup().addEntry(entry);
-
-            // Save database
-
-            FileOutputStream fos = new FileOutputStream("testOutput/test9.kdbx");
-            saveDatabase(getDatabase(), getCredentials("123".getBytes()), fos);
-            fos.flush();
-            fos.close();
-
-            // reload database, "random" is still protected even though it's not protected by default
-            FileInputStream fis = new FileInputStream("testOutput/test9.kdbx");
-            Database input = loadDatabase(getCredentials("123".getBytes()), fis);
-
-            List<? extends Entry> entries = input.findEntries("random");
-            assertEquals(1, entries.size());
-            assertTrue(entries.get(0).getPropertyValue("random").isProtected());
-            assertFalse(input.getPropertyValueStrategy().getProtectedProperties().contains("random"));
+        if (testBase.getDatabase().supportsPropertyValueStrategy()) {
+            return;
         }
 
+        assertFalse(testBase.getDatabase().supportsPropertyValueStrategy());
+        // test a sample of the methods that are supposed to thrown if used here
+        catchException((_) -> testBase.getDatabase().setPropertyValueStrategy(null), UnsupportedOperationException.class);
+        catchException((_) -> testBase.getDatabase().getPropertyValueStrategy(), UnsupportedOperationException.class);
+        catchException((_) -> testBase.getDatabase().setShouldProtect(null, true), UnsupportedOperationException.class);
+        catchException((_) -> testBase.getDatabase().listShouldProtect(), UnsupportedOperationException.class);
+
+        Entry entry = testBase.getDatabase().newEntry();
+        catchException((z) -> entry.getPropertyValue(null), UnsupportedOperationException.class);
+        catchException((z) -> entry.setPropertyValue(null, (PropertyValue) null), UnsupportedOperationException.class);
+
     }
+
+    @Test
+    default void checkDefaults() {
+        DatabaseTestBase testBase = getDbFunc().get();
+
+        // these are the defaults established by createDatabase()
+        assertTrue(testBase.getDatabase().shouldProtect(Entry.STANDARD_PROPERTY_NAME_PASSWORD));
+        assertFalse(testBase.getDatabase().shouldProtect(Entry.STANDARD_PROPERTY_NAME_USER_NAME));
+        assertFalse(testBase.getDatabase().shouldProtect(Entry.STANDARD_PROPERTY_NAME_NOTES));
+        assertFalse(testBase.getDatabase().shouldProtect(Entry.STANDARD_PROPERTY_NAME_URL));
+        assertFalse(testBase.getDatabase().shouldProtect(Entry.STANDARD_PROPERTY_NAME_TITLE));
+    }
+
+    @Test
+    default void expectedStorageType() throws IOException {
+        DatabaseTestBase testBase = getDbFunc().get();
+
+        if (!testBase.getDatabase().supportsPropertyValueStrategy()) {
+            return;
+        }
+
+        // Password is protected
+        PropertyValue.Strategy pvs = testBase.getDatabase().getPropertyValueStrategy();
+        PropertyValue pv = pvs.getFactoryFor("Password").of("123");
+        assertEquals(pv.getClass(), pvs.newProtected().of("a").getClass());
+        assertTrue(pv.isProtected());
+
+        // Notes isn't protected
+        pv = pvs.getFactoryFor("Notes").of("123");
+        assertEquals(pv.getClass(), pvs.newUnprotected().of("b").getClass());
+        assertFalse(pv.isProtected());
+
+        // "random" is not protected
+        pv = pvs.getFactoryFor("random").of("123");
+        assertEquals(pv.getClass(), pvs.newUnprotected().of("b").getClass());
+        assertFalse(pv.isProtected());
+
+        // create a strategy that makes "random" protected
+        PropertyValue.Strategy newPvs = new PropertyValue.Strategy.MutableProtectionStrategy();
+        testBase.getDatabase().setPropertyValueStrategy(newPvs);
+        testBase.getDatabase().setShouldProtect("random", true);
+
+        // get a value for random and check it is protected
+        pv = newPvs.getFactoryFor("random").of("123");
+        assertEquals(pv.getClass(), pvs.newProtected().of("b").getClass());
+        assertTrue(pv.isProtected());
+
+        // create an entry with random property as protected value
+        Entry entry = testBase.getDatabase().newEntry("Test Random");
+        entry.setPropertyValue("random", pv);
+        testBase.getDatabase().getRootGroup().addEntry(entry);
+
+        // Save database
+
+        FileOutputStream fos = new FileOutputStream("testOutput/test9.kdbx");
+        testBase.saveDatabase(testBase.getDatabase(), testBase.getCredentials("123".getBytes()), fos);
+        fos.flush();
+        fos.close();
+
+        // reload database, "random" is still protected even though it's not protected by default
+        FileInputStream fis = new FileInputStream("testOutput/test9.kdbx");
+        Database input = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), fis);
+
+        List<? extends Entry> entries = input.findEntries("random");
+        assertEquals(1, entries.size());
+        assertTrue(entries.get(0).getPropertyValue("random").isProtected());
+        assertFalse(input.getPropertyValueStrategy().getProtectedProperties().contains("random"));
+    }
+
+}
 

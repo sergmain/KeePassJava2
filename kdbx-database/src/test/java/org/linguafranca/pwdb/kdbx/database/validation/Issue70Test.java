@@ -18,15 +18,20 @@
 package org.linguafranca.pwdb.kdbx.database.validation;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.kdbx.jackson.KdbxDatabase;
 
 import java.io.IOException;
 import java.io.InputStream;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
+
 /**
  * Review <a href="https://github.com/jorabin/KeePassJava2/issues/70">Issue-70</a>
  */
+@Execution(CONCURRENT)
 public class Issue70Test {
 
     public static final String TEST_RESOURCE1 = "issue-70/test2.kdbx";
@@ -41,6 +46,7 @@ public class Issue70Test {
     @Test
     public void testCustomData() throws IOException {
         try (InputStream inputStream = this.getClass().getClassLoader().getResourceAsStream(TEST_RESOURCE1)) {
+            assertNotNull(inputStream);
             KdbxDatabase database = KdbxDatabase.load(CREDENTIALS1, inputStream);
         }
     }
@@ -48,6 +54,7 @@ public class Issue70Test {
     @Test
     public void testFileFormat_4_1() throws IOException {
        try (InputStream inputStream = this.getClass().getClassLoader().getResourceAsStream(TEST_RESOURCE2)){
+           assertNotNull(inputStream);
             KdbxDatabase database = KdbxDatabase.load(CREDENTIALS2, inputStream);
        }
     }
@@ -56,6 +63,7 @@ public class Issue70Test {
     @Test
     public void testCustomData2() throws IOException {
         try (InputStream inputStream = this.getClass().getClassLoader().getResourceAsStream(TEST_RESOURCE3)){
+            assertNotNull(inputStream);
             KdbxDatabase database = KdbxDatabase.load(CREDENTIALS3, inputStream);
         }
     }

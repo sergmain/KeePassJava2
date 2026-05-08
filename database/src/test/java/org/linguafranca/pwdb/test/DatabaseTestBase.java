@@ -16,6 +16,7 @@
  */
 package org.linguafranca.pwdb.test;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeAll;
 import org.linguafranca.pwdb.Credentials;
 import org.linguafranca.pwdb.Database;
@@ -29,7 +30,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public class DatabaseTestBase {
+public final class DatabaseTestBase {
 
     @FunctionalInterface
     public interface TriConsumer<A,B,C> {
@@ -46,41 +47,28 @@ public class DatabaseTestBase {
         }
     }
 
-    public static String OUTPUT_DIRECTORY_PATH = "testOutput";
-
-    @BeforeAll
-    static void baseBeforeAll() throws Exception {
-        Files.createDirectories(Paths.get(OUTPUT_DIRECTORY_PATH));
-    }
-
-    protected Database database;
-
-    Supplier<Database> creator;
-    BiFunction<Credentials, InputStream, Database> loader;
-    TriConsumer<Database, Credentials, OutputStream> saver;
-    Function<byte[], Credentials> credentials;
+    public Database database;
+    public final Supplier<Database> creator;
+    public final BiFunction<Credentials, InputStream, Database> loader;
+    public final TriConsumer<Database, Credentials, OutputStream> saver;
+    public final Function<byte[], Credentials> credentials;
 
     public DatabaseTestBase(Supplier<Database> creator,
                             BiFunction<Credentials, InputStream, Database> loader,
                             TriConsumer<Database, Credentials, OutputStream> saver,
-                            Function<byte[], Credentials> credentials) {
+                            Function<byte[], @Nullable Credentials> credentials) {
         this.creator = creator;
         this.loader = loader;
         this.saver = saver;
         this.credentials = credentials;
+        this.database = createDatabase();
     }
+
     /**
      * Create a new database
      */
     public Database createDatabase() {
         return this.creator.get();
-    }
-
-    /**
-     * Create a new database for default use in tests
-     */
-    public void newDatabase() {
-        database = createDatabase();
     }
 
     /**
@@ -97,6 +85,17 @@ public class DatabaseTestBase {
     public Database loadDatabase(Credentials credentials, InputStream inputStream) {
         return loader.apply(credentials, inputStream);
     }
+
+    public Database loadAndInitDatabase(byte[] credentials, String resourceName) {
+        this.database = loader.apply(getCredentials(credentials), getClass().getClassLoader().getResourceAsStream(resourceName));
+        return this.database;
+    }
+
+    public Database loadAndInitDatabase(Credentials credentials, InputStream inputStream) {
+        this.database = loadDatabase(credentials, inputStream);
+        return this.database;
+    }
+
 
     public void saveDatabase(Database database, Credentials credentials, OutputStream outputStream){
         saver.accept(database, credentials, outputStream);

@@ -16,8 +16,12 @@
  */
 package org.linguafranca.pwdb.kdbx.database;
 
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.test.*;
 
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
+
+@Execution(CONCURRENT)
 public class KdbxDatabaseTest
         extends
             KdbxTestBase
@@ -26,4 +30,6 @@ public class KdbxDatabaseTest
             GroupsAndEntriesTest,
             RecycleBinTest,
             ProtectedPropertyTest,
-            ProtectedPropertyTest2 { }
+            ProtectedPropertyTest2 {
+
+}

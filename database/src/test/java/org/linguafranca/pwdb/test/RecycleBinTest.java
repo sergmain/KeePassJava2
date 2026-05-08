@@ -23,6 +23,8 @@ import org.linguafranca.pwdb.Database;
 import org.linguafranca.pwdb.Entry;
 import org.linguafranca.pwdb.Group;
 
+import java.util.function.Supplier;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -31,18 +33,14 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  */
 public interface RecycleBinTest {
 
-    void newDatabase();
-    Database getDatabase();
-
-    @BeforeEach
-    default void makeDatabase() throws Exception {
-        newDatabase();
-    }
+    Supplier<DatabaseTestBase> getDbFunc();
 
     @Test
     default void recycleBinEntries() {
-        assumeTrue(getDatabase().supportsRecycleBin(), "Database does not support recycle bin, skipping test");
-        Database database = getDatabase();
+        DatabaseTestBase testBase = getDbFunc().get();
+
+        assumeTrue(testBase.getDatabase().supportsRecycleBin(), "Database does not support recycle bin, skipping test");
+        Database database = testBase.getDatabase();
         database.enableRecycleBin(false);
         assertFalse(database.isRecycleBinEnabled());
         assertNull(database.getRecycleBin());
@@ -75,8 +73,10 @@ public interface RecycleBinTest {
     
     @Test
     default void recycleBinGroups() {
-        assumeTrue(getDatabase().supportsRecycleBin(), "Database does not support recycle bin, skipping test");
-        Database database = getDatabase();
+        DatabaseTestBase testBase = getDbFunc().get();
+
+        assumeTrue(testBase.getDatabase().supportsRecycleBin(), "Database does not support recycle bin, skipping test");
+        Database database = testBase.getDatabase();
         database.enableRecycleBin(true);
         assertTrue(database.isRecycleBinEnabled());
         Group recycleBin = database.getRecycleBin();

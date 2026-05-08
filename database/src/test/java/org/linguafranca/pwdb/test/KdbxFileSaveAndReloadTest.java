@@ -1,5 +1,6 @@
 /*
  * Copyright (c) 2025. Jo Rabin
+ * Copyright (c) 2026. Sergio Lissner
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,22 +16,7 @@
  *
  */
 
-package org.linguafranca.pwdb.test;/*
- * Copyright 2015 Jo Rabin
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
+package org.linguafranca.pwdb.test;
 
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -40,6 +26,7 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.linguafranca.pwdb.Entry.STANDARD_PROPERTY_NAME.*;
@@ -48,18 +35,13 @@ import static org.linguafranca.util.TestUtil.getTestPrintStream;
 
 /**
  * @author jo
+ * @author Sergio Lissner
  */
 public interface KdbxFileSaveAndReloadTest {
 
-    void newDatabase();
-    Database getDatabase();
-    Database createDatabase();
-    void saveDatabase(Database database, Credentials credentials, OutputStream outputStream) throws IOException;
-    Database loadDatabase(Credentials credentials, InputStream inputStream) throws IOException;
-    Credentials getCredentials(byte[] credentials);
+    Supplier<DatabaseTestBase> getDbFunc();
+
     boolean verifyStreamFormat(StreamFormat<?> s1, StreamFormat<?> s2);
-
-
 
     /**
      * Test verifies that entries contain the same content on reload as they did on save,
@@ -67,6 +49,7 @@ public interface KdbxFileSaveAndReloadTest {
      */
     @Test
     default void saveAndReloadTest() throws IOException {
+        DatabaseTestBase testBase = getDbFunc().get();
 
         long now = System.currentTimeMillis();
 
@@ -76,7 +59,7 @@ public interface KdbxFileSaveAndReloadTest {
         //output.save(new StreamFormat.None(), new Credentials.None(), printStream);
 
         FileOutputStream fos = new FileOutputStream("testOutput/test1.kdbx");
-        saveDatabase(output, getCredentials("123".getBytes()), fos);
+        testBase.saveDatabase(output, testBase.getCredentials("123".getBytes()), fos);
         assertFalse(output.isDirty());
         fos.flush();
         fos.close();
@@ -86,7 +69,7 @@ public interface KdbxFileSaveAndReloadTest {
 
 
         FileInputStream fis = new FileInputStream("testOutput/test1.kdbx");
-        Database input = loadDatabase(getCredentials("123".getBytes()), fis);
+        Database input = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), fis);
         verifyContents(input);
     }
 
@@ -95,8 +78,14 @@ public interface KdbxFileSaveAndReloadTest {
      */
     @Test
     default void saveAndReloadTest2() throws IOException {
-        Database attachment = loadDatabase(getCredentials("123".getBytes()),
-                getClass().getClassLoader().getResourceAsStream("Attachment.kdbx" ));
+        DatabaseTestBase testBase = getDbFunc().get();
+
+        Database attachment;
+        try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream("Attachment.kdbx")) {
+            assertNotNull(inputStream);
+            attachment = testBase.loadDatabase(testBase.getCredentials("123".getBytes()),
+                inputStream);
+        }
 
         Entry entry = attachment.findEntries("Test attachment").get(0);
         assertArrayEquals(new String[] {"letter J.jpeg"}, entry.getBinaryPropertyNames().toArray());
@@ -105,16 +94,17 @@ public interface KdbxFileSaveAndReloadTest {
         assertArrayEquals(new String[] {"letter J.jpeg", "letter L.jpeg"}, entry2.getBinaryPropertyNames().toArray());
 
         byte[] content = entry2.getBinaryProperty("letter L.jpeg");
+        assertNotNull(content);
         entry.setBinaryProperty("letter L.jpeg", content);
         assertArrayEquals(new String[] {"letter J.jpeg", "letter L.jpeg"}, entry.getBinaryPropertyNames().toArray());
 
         FileOutputStream fos = new FileOutputStream("testOutput/test2.kdbx");
-        saveDatabase(attachment, getCredentials("123".getBytes()), fos);
+        testBase.saveDatabase(attachment, testBase.getCredentials("123".getBytes()), fos);
         fos.flush();
         fos.close();
 
         FileInputStream fis = new FileInputStream("testOutput/test2.kdbx");
-        Database input = loadDatabase(getCredentials("123".getBytes()), fis);
+        Database input = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), fis);
 
         entry = input.findEntries("Test attachment").get(0);
         assertArrayEquals(new String[] {"letter J.jpeg", "letter L.jpeg"}, entry.getBinaryPropertyNames().toArray());
@@ -122,7 +112,7 @@ public interface KdbxFileSaveAndReloadTest {
         //saveDatabase(input, new StreamFormat.None(), new Credentials.None(), printStream);
     }
 
-    String [] testFiles = {"V4-AES-AES.kdbx",
+    static String [] testFiles = {"V4-AES-AES.kdbx",
             "V4-AES-Argon2.kdbx",
             "V4-ChaCha20-AES.kdbx",
             "V4-ChaCha20-Argon2-Attachment.kdbx"};
@@ -132,22 +122,29 @@ public interface KdbxFileSaveAndReloadTest {
      */
     @Test
     default void saveAndReloadTest3() throws IOException {
+        DatabaseTestBase testBase = getDbFunc().get();
+
         for (String resource: testFiles) {
-            Database database = loadDatabase(this.getCredentials("123".getBytes()),
-                    getClass().getClassLoader().getResourceAsStream(resource));
+            Database database;
+            try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resource)) {
+                assertNotNull(inputStream);
+                database = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), inputStream);
+            }
             StreamFormat<?> format1 = database.getStreamFormat();
 
-            database.save(getCredentials("123".getBytes()), Files.newOutputStream(Paths.get("testOutput/test3.kdbx")));
+            database.save(testBase.getCredentials("123".getBytes()), Files.newOutputStream(Paths.get("testOutput/test3.kdbx")));
 
             FileInputStream fis = new FileInputStream("testOutput/test3.kdbx");
-            Database input = loadDatabase(getCredentials("123".getBytes()), fis);
+            Database input = testBase.loadDatabase(testBase.getCredentials("123".getBytes()), fis);
             StreamFormat<?> format2 = input.getStreamFormat();
             assertTrue(verifyStreamFormat(format1, format2));
         }
     }
 
     private Database createNewDatabase() throws IOException {
-        Database database = createDatabase();
+        DatabaseTestBase testBase = getDbFunc().get();
+
+        Database database = testBase.createDatabase();
 
         for (@SuppressWarnings("WrapperTypeMayBePrimitive") Integer g = 0; g < 5; g++){
             Group group = database.getRootGroup().addGroup(database.newGroup(g.toString()));
@@ -159,7 +156,7 @@ public interface KdbxFileSaveAndReloadTest {
         return database;
     }
 
-    private Entry entryFactory(Database database, String g, int e) {
+    private static Entry entryFactory(Database database, String g, int e) {
         Entry result = database.newEntry();
         result.addProperty(TITLE, g + "-" + e)
                 .addProperty(USER_NAME, g + " - un - " + e)
@@ -169,7 +166,7 @@ public interface KdbxFileSaveAndReloadTest {
         return result;
     }
 
-    private void verifyContents(Database database) {
+    private static void verifyContents(Database database) {
         for (Integer g = 0; g< 5; g++){
             Group group = database.getRootGroup().getGroups().get(g);
             assertEquals(g.toString(), group.getName());
@@ -195,10 +192,12 @@ public interface KdbxFileSaveAndReloadTest {
      */
     @Disabled
     default void saveNewDatabase () throws IOException {
+        DatabaseTestBase testBase = getDbFunc().get();
+
         Database database = createNewDatabase();
 
         FileOutputStream outputStream = new FileOutputStream("compatibility.kdbx");
-        saveDatabase(database, getCredentials("123".getBytes()), outputStream);
+        testBase.saveDatabase(database, testBase.getCredentials("123".getBytes()), outputStream);
     }
 
     /**
@@ -216,7 +215,9 @@ public interface KdbxFileSaveAndReloadTest {
     // the assertions here somewhat duplicate those elsewhere
     @Test
     default void testNewDatabase() throws IOException {
-        Database database = createDatabase();
+        DatabaseTestBase testBase = getDbFunc().get();
+
+        Database database = testBase.createDatabase();
         Group root = database.getRootGroup();
         assertTrue(root.isRootGroup());
         assertEquals(0, root.getGroups().size());

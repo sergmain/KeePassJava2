@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.linguafranca.pwdb.*;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.linguafranca.pwdb.Entry.STANDARD_PROPERTY_NAME.PASSWORD;
@@ -29,63 +30,68 @@ import static org.linguafranca.pwdb.Entry.STANDARD_PROPERTY_NAME.USER_NAME;
 
 public interface ProtectedPropertyTest {
 
-    void newDatabase();
-    
-    Database getDatabase();
-
-    @BeforeEach
-    default void setup() throws Exception {
-        newDatabase();
-    }
+    Supplier<DatabaseTestBase> getDbFunc();
 
     @Test
     default void testShouldProtect() {
+        DatabaseTestBase testBase = getDbFunc().get();
+
         String propertyName = PASSWORD;
         assertThrows(UnsupportedOperationException.class,
-                () -> getDatabase().setShouldProtect(propertyName, false),
+                () -> testBase.getDatabase().setShouldProtect(propertyName, false),
                 "By default the ProtectionStrategy should be immutable");
-        assertTrue(getDatabase().shouldProtect(propertyName));
+        assertTrue(testBase.getDatabase().shouldProtect(propertyName));
     }
 
     @Test
     default void testSetShouldProtect() {
-        getDatabase().setPropertyValueStrategy(new PropertyValue.Strategy.MutableProtectionStrategy());
-        String propertyName = PASSWORD;
-        getDatabase().setShouldProtect(propertyName, true);
-        assertTrue(getDatabase().shouldProtect(propertyName));
+        DatabaseTestBase testBase = getDbFunc().get();
 
-        getDatabase().setShouldProtect(propertyName, false);
-        assertFalse(getDatabase().shouldProtect(propertyName));
+        testBase.getDatabase().setPropertyValueStrategy(new PropertyValue.Strategy.MutableProtectionStrategy());
+        String propertyName = PASSWORD;
+        testBase.getDatabase().setShouldProtect(propertyName, true);
+        assertTrue(testBase.getDatabase().shouldProtect(propertyName));
+
+        testBase.getDatabase().setShouldProtect(propertyName, false);
+        assertFalse(testBase.getDatabase().shouldProtect(propertyName));
     }
 
     @Test
     default void testListShouldProtect() {
-        getDatabase().setPropertyValueStrategy(new PropertyValue.Strategy.MutableProtectionStrategy());
+        DatabaseTestBase testBase = getDbFunc().get();
+
+        testBase.getDatabase().setPropertyValueStrategy(new PropertyValue.Strategy.MutableProtectionStrategy());
         String propertyName1 = PASSWORD;
         String propertyName2 = USER_NAME;
-        getDatabase().setShouldProtect(propertyName1, true);
-        getDatabase().setShouldProtect(propertyName2, true);
+        testBase.getDatabase().setShouldProtect(propertyName1, true);
+        testBase.getDatabase().setShouldProtect(propertyName2, true);
 
-        List<String> protectedProperties = getDatabase().listShouldProtect();
+        List<String> protectedProperties = testBase.getDatabase().listShouldProtect();
         assertTrue(protectedProperties.contains(propertyName1));
         assertTrue(protectedProperties.contains(propertyName2));
     }
 
     @Test
     default void testGetPropertyValueStrategy() {
-        PropertyValue.Strategy strategy = getDatabase().getPropertyValueStrategy();
+        DatabaseTestBase testBase = getDbFunc().get();
+
+        PropertyValue.Strategy strategy = testBase.getDatabase().getPropertyValueStrategy();
         assertNotNull(strategy);
     }
 
     @Test
     default void testSetPropertyValueStrategy() {
+        DatabaseTestBase testBase = getDbFunc().get();
+
         PropertyValue.Strategy newStrategy = new PropertyValue.Strategy.Default();
-        getDatabase().setPropertyValueStrategy(newStrategy);
-        assertEquals(newStrategy, getDatabase().getPropertyValueStrategy());
+        testBase.getDatabase().setPropertyValueStrategy(newStrategy);
+        assertEquals(newStrategy, testBase.getDatabase().getPropertyValueStrategy());
     }
 
     @Test
     default void testSupportsPropertyValueStrategy() {
-        assertTrue(getDatabase().supportsPropertyValueStrategy());
+        DatabaseTestBase testBase = getDbFunc().get();
+
+        assertTrue(testBase.getDatabase().supportsPropertyValueStrategy());
     }
 }

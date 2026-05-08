@@ -17,6 +17,7 @@
 
 package org.linguafranca.pwdb.kdbx.database;
 
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.Credentials;
 import org.linguafranca.pwdb.Database;
 import org.linguafranca.pwdb.format.KdbxCredentials;
@@ -26,12 +27,13 @@ import org.linguafranca.pwdb.test.Test123Test;
 import java.io.IOException;
 import java.io.InputStream;
 
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
+
 /**
  * @author jo
  */
-public class Kdbx123Test
-        extends KdbxTestBase
-        implements Test123Test {
+@Execution(CONCURRENT)
+public class Kdbx123Test extends KdbxTestBase implements Test123Test {
 
     @Override
     public boolean getSkipDateCheck() {

@@ -18,6 +18,8 @@
 package org.linguafranca.pwdb.basic;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.Database;
 import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.format.KdbxHeader;
@@ -26,36 +28,41 @@ import org.linguafranca.pwdb.format.KdbxStreamFormat;
 import org.linguafranca.pwdb.test.DatabaseTestBase;
 
 import java.io.*;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 import static org.linguafranca.pwdb.Entry.STANDARD_PROPERTY_NAME.*;
 
-public class BasicDatabaseKdbxTest         extends
-        DatabaseTestBase  {
+@Execution(CONCURRENT)
+public class BasicDatabaseKdbxTest {
 
-    public BasicDatabaseKdbxTest(){
-        super(BasicDatabase::new,
-                (credentials, inputStream) ->
-                        new BasicDatabaseSerializer.Xml().loadNx(inputStream),
-                (database, credentials, outputStream) ->
-                        new BasicDatabaseSerializer.Xml().saveNx((BasicDatabase) database, outputStream),
-                (credentials) -> null);
-    }
+    private static final Supplier<DatabaseTestBase> dbFunc = ()-> new DatabaseTestBase(BasicDatabase::new,
+            (_, inputStream) ->
+                    new BasicDatabaseSerializer.Xml().loadNx(inputStream),
+            (database, _, outputStream) ->
+                    new BasicDatabaseSerializer.Xml().saveNx((BasicDatabase) database, outputStream),
+            (_) -> null);
 
     @Test
-    public void testKdbx() throws IOException {
-        BasicDatabase db = new BasicDatabase();
+    public void testKdbx(@TempDir Path tempPath) throws IOException {
+        DatabaseTestBase databaseTestBase = BasicDatabaseKdbxTest.dbFunc.get();
+        Database db = databaseTestBase.database;
         db.setName("test");
         db.getRootGroup().addEntry("test")
                 .addProperty(PASSWORD,"password")
                 .addProperty(URL,"http://example.com")
                 .addProperty(USER_NAME,"user");
-        db.save(new KdbxStreamFormat(), new KdbxCredentials("123".getBytes()), new FileOutputStream(Path.of(OUTPUT_DIRECTORY_PATH, "test.kdbx").toFile()));
+
+        Path dbPath = tempPath.resolve("test.kdbx");
+        db.save(new KdbxStreamFormat(), new KdbxCredentials("123".getBytes()), Files.newOutputStream(dbPath));
 
         KdbxHeader header = new KdbxHeader();
         InputStream unencryptedInputStream = KdbxSerializer.createUnencryptedInputStream(new KdbxCredentials("123".getBytes()),
-                header, new FileInputStream(Path.of(OUTPUT_DIRECTORY_PATH, "test.kdbx").toFile()));
+                header, Files.newInputStream(dbPath));
+
         BasicDatabaseSerializer.Xml xml = new BasicDatabaseSerializer.Xml(header.getInnerStreamEncryptor());
         Database db2 = xml.load(unencryptedInputStream);
         assertEquals(db.getName(), db2.getName());

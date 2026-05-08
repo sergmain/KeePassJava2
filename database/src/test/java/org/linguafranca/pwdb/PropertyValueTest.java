@@ -20,13 +20,16 @@ package org.linguafranca.pwdb;
 
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Execution;
 
 import java.nio.charset.StandardCharsets;
 
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
 import static org.linguafranca.pwdb.PropertyValueUtil.genericTest;
 
+@Execution(CONCURRENT)
 public class PropertyValueTest {
 
     public static final String ANOTHER_SECRET = "password with accents àéç";

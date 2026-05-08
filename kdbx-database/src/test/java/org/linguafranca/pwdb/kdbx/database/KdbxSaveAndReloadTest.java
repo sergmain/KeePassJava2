@@ -16,13 +16,15 @@
  */
 package org.linguafranca.pwdb.kdbx.database;
 
+import org.junit.jupiter.api.parallel.Execution;
 import org.linguafranca.pwdb.StreamFormat;
 import org.linguafranca.pwdb.format.KdbxHeader;
 import org.linguafranca.pwdb.test.*;
 
-public class KdbxSaveAndReloadTest
-        extends KdbxTestBase
-        implements KdbxFileSaveAndReloadTest {
+import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
+
+@Execution(CONCURRENT)
+public class KdbxSaveAndReloadTest extends KdbxTestBase implements KdbxFileSaveAndReloadTest {
 
 
     @Override

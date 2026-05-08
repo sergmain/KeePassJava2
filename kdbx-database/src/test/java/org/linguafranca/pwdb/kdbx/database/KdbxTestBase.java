@@ -22,11 +22,14 @@ import org.linguafranca.pwdb.format.KdbxCredentials;
 import org.linguafranca.pwdb.kdbx.jackson.KdbxDatabase;
 import org.linguafranca.pwdb.test.*;
 
-public abstract class KdbxTestBase
-        extends
-            DatabaseTestBase {
+import java.util.function.Supplier;
 
-    KdbxTestBase() {
-        super(KdbxDatabase::new, KdbxDatabase::loadNx, Database::saveNx, KdbxCredentials::new);
+public abstract class KdbxTestBase {
+
+    public static final Supplier<DatabaseTestBase> kdbxFunc = ()-> new DatabaseTestBase(KdbxDatabase::new, KdbxDatabase::loadNx, Database::saveNx, KdbxCredentials::new);
+
+    public Supplier<DatabaseTestBase> getDbFunc() {
+        return kdbxFunc;
     }
+
 }
