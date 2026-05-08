@@ -31,7 +31,6 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Objects;
 
 import static org.linguafranca.pwdb.Entry.STANDARD_PROPERTY_NAME.*;
 import static org.linguafranca.util.TestUtil.getTestPrintStream;
@@ -47,7 +46,7 @@ public abstract class QuickStart {
     public static final String TEST_OUTPUT_DIR = "testOutput/";
     static PrintStream printStream = getTestPrintStream();
 
-    public static void canonicalQuickStart() throws IOException {
+    public void canonicalQuickStart() throws IOException {
 
         // V3 create a database, no need to specify what kind (e.g. JacksonDatabase)
         // V3 Database no longer need to be generified
@@ -83,7 +82,7 @@ public abstract class QuickStart {
     /**
      * Illustrates the fluent API for creating a database, as well as the various ways of setting property values.
      */
-    public static void fluentExample() {
+    public void fluentExample() {
         Database database = new KdbxDatabase();
         database.getRootGroup().addGroup("Group 1")
                 .addEntry("as property values determined by the database property value strategy (preferred)")
@@ -114,7 +113,7 @@ public abstract class QuickStart {
             // password credentials
             Credentials credentials = new KdbxCredentials("123".getBytes());
             // load the database from the input stream
-            Database database = KdbxDatabase.load(credentials, Objects.requireNonNull(inputStream));
+            Database database = KdbxDatabase.load(credentials, inputStream);
             // visit all groups and entries and list them to console
             database.visit(new Visitor.Print(printStream));
         }
@@ -124,11 +123,11 @@ public abstract class QuickStart {
      * Save KDBX to file
      */
 
-    private static Entry entryFactory(Database database, String s, int e) {
+    private Entry entryFactory(Database database, String s, int e) {
         return database.newEntry(String.format("Group %s Entry %d", s, e));
     }
 
-    public static void saveKdbx() throws IOException {
+    public void saveKdbx() throws IOException {
         // create an empty database
         Database database = new KdbxDatabase();
 
@@ -150,7 +149,7 @@ public abstract class QuickStart {
     /**
      * Splice - add a group from one database to a parent from another (or copy from the same db)
      */
-    public static void splice(Group newParent, Group groupToSplice) {
+    public void splice(Group newParent, Group groupToSplice) {
         Group addedGroup = newParent.addGroup(newParent.getDatabase().newGroup(groupToSplice));
         addedGroup.copy(groupToSplice);
     }
@@ -158,7 +157,7 @@ public abstract class QuickStart {
     /**
      * Group by title
      */
-    public static Group groupByTitle(Database database) {
+    public Group groupByTitle(Database database) {
         List<Entry> entries =
                 database.findEntries(entry -> entry.getProperty(Entry.STANDARD_PROPERTY_NAME_TITLE).toLowerCase().contains("findme!"));
         // create a new group using DB factory method
@@ -181,7 +180,7 @@ public abstract class QuickStart {
         // password credentials
         Credentials credentials = new KdbCredentials.Password("123".getBytes());
         // load KdbDatabase
-        KdbDatabase database = KdbDatabase.load(credentials, Objects.requireNonNull(inputStream));
+        KdbDatabase database = KdbDatabase.load(credentials, inputStream);
 
         // create a KDBX (database
         Database kdbxDatabase = new KdbxDatabase();
@@ -204,7 +203,7 @@ public abstract class QuickStart {
         KdbxCredentials credentials = new KdbxCredentials(password);
         try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(v3ResourceName)) {
             // load KdbDatabase
-            database = KdbxDatabase.load(credentials, Objects.requireNonNull(inputStream));
+            database = KdbxDatabase.load(credentials, inputStream);
         }
 
         // create a KDBX (database
@@ -239,7 +238,7 @@ public abstract class QuickStart {
         KdbxCredentials credentials = new KdbxCredentials(password);
         try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resourceName)) {
             // load KdbDatabase
-            database = KdbxDatabase.load(credentials, Objects.requireNonNull(inputStream));
+            database = KdbxDatabase.load(credentials, inputStream);
         }
 
         // create a KDBX database
@@ -268,7 +267,7 @@ public abstract class QuickStart {
         KdbxCredentials credentials = new KdbxCredentials(password);
         try (InputStream inputStream = getClass().getClassLoader().getResourceAsStream(resourceName)) {
             // load KdbDatabase
-            database = KdbxDatabase.load(credentials, Objects.requireNonNull(inputStream));
+            database = KdbxDatabase.load(credentials, inputStream);
         }
 
         database.save(new StreamFormat.None(), new Credentials.None(), TestUtil.getTestPrintStream());
