@@ -55,7 +55,7 @@ public class OpenDbExample {
         KdbxCredentials creds = new KdbxCredentials(KdbConsts.PASSWORD_BYTES);
         long start = System.currentTimeMillis();
         for (int i=0; i < loads; i++) {
-            try (InputStream inputStream = OpenDbExample.class.getClassLoader().getResourceAsStream("test1.kdbx")) {
+            try (InputStream inputStream = OpenDbExample.class.getResourceAsStream("/test1.kdbx")) {
                 Database database = loader.load(creds, inputStream);
                 for (int j = 0; j < iterations; j++) {
                     database.visit(new Visitor.Default() {

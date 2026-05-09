@@ -31,7 +31,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.parallel.ExecutionMode.CONCURRENT;
@@ -73,6 +72,7 @@ public class SimpleQuickStartTest {
     @Test
     public void loadSave(@TempDir Path tempPath) throws IOException {
         Path actualTempPath = Files.createTempDirectory("kbdx-");
+        System.out.println("actualTempPath: " + actualTempPath.toAbsolutePath());
         Path path = actualTempPath.resolve("CHACHA-AES-CHACHA.kdbx");
 
         QuickStart.loadKdbx3SaveKdbx4("/test123.kdbx", KdbConsts.PASSWORD_BYTES, path);
